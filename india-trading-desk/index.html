@@ -3,826 +3,865 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Part-Time Trader's Desk — India</title>
-<meta name="description" content="A working reference for people who trade Indian markets around a day job: sources, screens, checklists, costs, taxes, and calculators.">
+<title>Trading Desk — Live India Markets</title>
+<meta name="description" content="Live dashboard for Indian markets: indices, sector performance, watchlist, portfolio P&L and price alerts.">
 <style>
   :root{
-    --bg:#0e1116; --bg2:#151a22; --bg3:#1b222c; --line:#252e3a;
-    --tx:#e7ecf3; --tx2:#a4b0c0; --tx3:#6f7d8f;
-    --acc:#f0b429; --acc2:#4ade80; --bad:#f87171; --info:#60a5fa;
-    --rad:14px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --bg:#0b0e13; --bg2:#131820; --bg3:#1a212b; --bg4:#222b38; --line:#232c39;
+    --tx:#e8eef6; --tx2:#9aa8ba; --tx3:#63718551;
+    --dim:#66748a;
+    --up:#22c55e; --upbg:#22c55e1f; --down:#ef4444; --downbg:#ef44441f;
+    --acc:#f0b429; --info:#60a5fa;
+    --rad:12px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
   }
   @media (prefers-color-scheme: light){
     :root{
-      --bg:#faf9f6; --bg2:#ffffff; --bg3:#f2f0ea; --line:#e2ddd2;
-      --tx:#1a1d23; --tx2:#4d5663; --tx3:#7b8493;
-      --acc:#b8860b; --acc2:#16794a; --bad:#c0392b; --info:#1d5fa8;
+      --bg:#f6f7f9; --bg2:#ffffff; --bg3:#f0f2f5; --bg4:#e6e9ee; --line:#dfe3e9;
+      --tx:#131721; --tx2:#5a6472; --dim:#8892a0;
+      --up:#0f9d58; --upbg:#0f9d5817; --down:#d93025; --downbg:#d9302517;
+      --acc:#b07d0a; --info:#1a73e8;
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth; scroll-padding-top:72px}
   body{
     margin:0; background:var(--bg); color:var(--tx);
-    font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
     -webkit-font-smoothing:antialiased;
   }
-  a{color:var(--info); text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  a{color:var(--info); text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1500px; margin:0 auto; padding:0 16px}
+  .num{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--tx2)}
 
-  /* ---------- nav ---------- */
-  nav{
-    position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+  /* ---------- topbar ---------- */
+  header{position:sticky; top:0; z-index:60; background:var(--bg2); border-bottom:1px solid var(--line)}
+  .top{display:flex; align-items:center; gap:14px; height:56px; flex-wrap:nowrap; overflow:hidden}
+  .brand{font-weight:750; letter-spacing:-.02em; font-size:15px; white-space:nowrap}
+  .brand span{color:var(--acc)}
+  .status{display:flex; align-items:center; gap:7px; padding:5px 11px; border-radius:999px; background:var(--bg3); border:1px solid var(--line); white-space:nowrap}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--dim); flex:none}
+  .dot.live{background:var(--up); box-shadow:0 0 0 0 var(--up); animation:pulse 2s infinite}
+  .dot.pre{background:var(--acc)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 70%,transparent)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .status .lbl{font:600 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase}
+  .spacer{flex:1}
+  .meta{font:500 11px/1.4 var(--mono); color:var(--dim); text-align:right; white-space:nowrap}
+  .btn{
+    background:var(--bg3); border:1px solid var(--line); color:var(--tx2); border-radius:8px;
+    padding:6px 11px; font:600 11px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase;
+    cursor:pointer; white-space:nowrap;
   }
-  nav .wrap{display:flex; align-items:center; gap:8px; height:56px; overflow-x:auto; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav .brand{font-weight:700; letter-spacing:-.02em; margin-right:14px; white-space:nowrap; color:var(--tx)}
-  nav .brand span{color:var(--acc)}
-  nav a.nl{
-    font-size:13px; color:var(--tx2); white-space:nowrap; padding:6px 10px;
-    border-radius:8px; text-decoration:none;
+  .btn:hover{border-color:var(--acc); color:var(--tx)}
+  .btn.on{background:var(--acc); border-color:var(--acc); color:#181203}
+  @media(max-width:860px){ .meta{display:none} }
+
+  /* ---------- banner ---------- */
+  .banner{
+    display:none; background:var(--downbg); border-bottom:1px solid color-mix(in srgb,var(--down) 40%,transparent);
+    padding:11px 0; font-size:13px; color:var(--tx);
   }
-  nav a.nl:hover{background:var(--bg3); color:var(--tx); text-decoration:none}
+  .banner.show{display:block}
+  .banner code{font-family:var(--mono); background:var(--bg3); padding:2px 5px; border-radius:4px; font-size:12px}
 
-  /* ---------- hero ---------- */
-  header{padding:64px 0 40px; border-bottom:1px solid var(--line)}
-  h1{font-size:clamp(30px,5.2vw,50px); line-height:1.08; letter-spacing:-.03em; margin:0 0 16px; font-weight:800}
-  h1 em{font-style:normal; color:var(--acc)}
-  .lede{font-size:clamp(16px,2.1vw,19px); color:var(--tx2); max-width:62ch; margin:0}
-  .kicker{
-    font:600 11px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase;
-    color:var(--acc); margin:0 0 18px;
+  /* ---------- layout ---------- */
+  main{padding:18px 0 60px}
+  .panel{background:var(--bg2); border:1px solid var(--line); border-radius:var(--rad); margin-bottom:16px; overflow:hidden}
+  .ph{display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .ph h2{margin:0; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--tx2); font-family:var(--mono)}
+  .ph .hint{font-size:11px; color:var(--dim); font-family:var(--mono)}
+  .pb{padding:14px 16px}
+  .cols{display:grid; gap:16px; grid-template-columns:1fr}
+  @media(min-width:1120px){ .cols.c23{grid-template-columns:1.9fr 1fr} .cols.c11{grid-template-columns:1fr 1fr} }
+
+  /* ---------- index cards ---------- */
+  .idx{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+  .icard{background:var(--bg2); border:1px solid var(--line); border-radius:var(--rad); padding:13px 15px; cursor:pointer; transition:border-color .12s}
+  .icard:hover{border-color:var(--acc)}
+  .icard.sel{border-color:var(--acc)}
+  .icard .nm{font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--tx2); font-family:var(--mono); margin-bottom:7px; display:flex; justify-content:space-between; gap:6px}
+  .icard .px{font-family:var(--mono); font-size:23px; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+  .icard .ch{font-family:var(--mono); font-size:12.5px; font-weight:600; margin-top:3px}
+  .icard .sp{margin-top:9px; height:34px}
+  .icard .rng{margin-top:9px}
+
+  /* range bar */
+  .rbar{position:relative; height:3px; background:var(--bg4); border-radius:2px}
+  .rbar i{position:absolute; top:-2.5px; width:2px; height:8px; background:var(--tx); border-radius:1px}
+  .rlbl{display:flex; justify-content:space-between; font:500 9.5px/1.4 var(--mono); color:var(--dim); margin-top:4px}
+
+  svg.spark{width:100%; height:100%; display:block; overflow:visible}
+
+  /* ---------- chart ---------- */
+  .chartbox{padding:10px 8px 6px}
+  svg.chart{width:100%; height:290px; display:block}
+  .rngbtns{display:flex; gap:4px}
+  .rngbtns button{
+    background:transparent; border:1px solid transparent; color:var(--dim); border-radius:6px;
+    padding:4px 9px; font:600 11px/1 var(--mono); cursor:pointer;
   }
+  .rngbtns button:hover{color:var(--tx)}
+  .rngbtns button.on{background:var(--bg4); color:var(--tx); border-color:var(--line)}
 
-  /* ---------- sections ---------- */
-  section{padding:56px 0; border-bottom:1px solid var(--line)}
-  h2{
-    font-size:clamp(22px,3.4vw,30px); letter-spacing:-.02em; margin:0 0 6px; font-weight:750;
-    display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th{
+    font:600 10px/1.4 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--dim);
+    text-align:right; padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap; background:var(--bg2);
+    position:sticky; top:0;
   }
-  h2 .num{font:600 12px/1 var(--mono); color:var(--acc); letter-spacing:.1em}
-  .sub{color:var(--tx2); margin:0 0 28px; max-width:70ch}
-  h3{font-size:16px; margin:28px 0 12px; letter-spacing:-.01em; font-weight:700}
-
-  /* ---------- generic blocks ---------- */
-  .grid{display:grid; gap:14px}
-  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-  .g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-  .card{background:var(--bg2); border:1px solid var(--line); border-radius:var(--rad); padding:18px 20px}
-  .card h4{margin:0 0 10px; font-size:14px; letter-spacing:.01em; font-weight:700}
-  .card p{margin:0; color:var(--tx2); font-size:14px}
-
-  .note{
-    border-left:3px solid var(--acc); background:var(--bg2); padding:14px 18px;
-    border-radius:0 10px 10px 0; margin:20px 0; font-size:14.5px; color:var(--tx2);
-  }
-  .note strong{color:var(--tx)}
-  .note.warn{border-left-color:var(--bad)}
-  .note.good{border-left-color:var(--acc2)}
-
-  ul.tick{list-style:none; padding:0; margin:0}
-  ul.tick li{position:relative; padding:6px 0 6px 26px; font-size:14.5px; color:var(--tx2); border-bottom:1px solid var(--line)}
-  ul.tick li:last-child{border-bottom:0}
-  ul.tick li::before{
-    content:"✓"; position:absolute; left:0; top:6px; color:var(--acc2); font-weight:700; font-size:13px;
-  }
-  ul.tick.no li::before{content:"✕"; color:var(--bad)}
-  ul.tick li b{color:var(--tx); font-weight:650}
-
-  table{width:100%; border-collapse:collapse; font-size:14px}
-  .tw{overflow-x:auto; border:1px solid var(--line); border-radius:var(--rad); background:var(--bg2)}
-  th,td{padding:11px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
-  th{font:600 11px/1.4 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--tx3); background:var(--bg3)}
+  th.l,td.l{text-align:left}
+  td{padding:9px 12px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; color:var(--tx2)}
   tbody tr:last-child td{border-bottom:0}
-  td b{color:var(--tx)}
-  td{color:var(--tx2)}
-  .mono{font-family:var(--mono); font-size:13px}
+  tbody tr:hover td{background:var(--bg3)}
+  td.sym{font-weight:650; color:var(--tx); font-family:var(--mono); font-size:12.5px}
+  td.nm{color:var(--dim); font-size:11.5px; max-width:170px; overflow:hidden; text-overflow:ellipsis}
+  tfoot td{border-top:1px solid var(--line); border-bottom:0; font-weight:700; color:var(--tx); background:var(--bg3)}
+  .x{color:var(--dim); cursor:pointer; font-family:var(--mono); padding:0 3px}
+  .x:hover{color:var(--down)}
+  .chip{display:inline-block; padding:2px 6px; border-radius:5px; font:600 11px/1.5 var(--mono)}
+  .chip.u{background:var(--upbg); color:var(--up)} .chip.d{background:var(--downbg); color:var(--down)}
 
-  .pill{
-    display:inline-block; font:600 10px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase;
-    padding:5px 8px; border-radius:999px; border:1px solid var(--line); color:var(--tx3); background:var(--bg3);
-  }
-  .pill.a{color:var(--acc); border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
-  .pill.g{color:var(--acc2); border-color:color-mix(in srgb,var(--acc2) 40%,transparent)}
-  .pill.r{color:var(--bad); border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+  /* ---------- sector bars ---------- */
+  .sect{display:flex; flex-direction:column; gap:7px}
+  .srow{display:grid; grid-template-columns:118px 1fr 62px; gap:10px; align-items:center}
+  .srow .sn{font:600 11px/1.3 var(--mono); color:var(--tx2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .strack{position:relative; height:17px; background:var(--bg3); border-radius:4px; overflow:hidden}
+  .strack .mid{position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--line)}
+  .strack b{position:absolute; top:0; bottom:0; border-radius:3px}
+  .srow .sv{font:600 12px/1 var(--mono); text-align:right}
 
-  /* ---------- link directory ---------- */
-  #filter{
-    width:100%; padding:12px 16px; border-radius:10px; border:1px solid var(--line);
-    background:var(--bg2); color:var(--tx); font-size:15px; margin-bottom:20px; font-family:inherit;
-  }
-  #filter:focus{outline:2px solid var(--acc); outline-offset:1px}
-  .lgroup{margin-bottom:26px}
-  .lgroup > h3{display:flex; align-items:center; gap:10px; margin-top:0}
-  .links{display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(258px,1fr))}
-  .lnk{
-    display:block; background:var(--bg2); border:1px solid var(--line); border-radius:10px;
-    padding:12px 14px; text-decoration:none; transition:border-color .12s, transform .12s;
-  }
-  .lnk:hover{border-color:var(--acc); text-decoration:none; transform:translateY(-1px)}
-  .lnk .n{display:block; font-weight:650; font-size:14px; color:var(--tx); margin-bottom:3px}
-  .lnk .d{display:block; font-size:12.5px; color:var(--tx3); line-height:1.45}
-  .lnk .free{float:right; font:600 9px/1 var(--mono); letter-spacing:.08em; color:var(--acc2); border:1px solid color-mix(in srgb,var(--acc2) 35%,transparent); padding:3px 5px; border-radius:4px}
-  .lnk .paid{float:right; font:600 9px/1 var(--mono); letter-spacing:.08em; color:var(--tx3); border:1px solid var(--line); padding:3px 5px; border-radius:4px}
-
-  /* ---------- clock / timeline ---------- */
-  .tl{position:relative; padding-left:26px; margin-top:8px}
-  .tl::before{content:""; position:absolute; left:6px; top:8px; bottom:8px; width:2px; background:var(--line)}
-  .tl .ev{position:relative; padding:0 0 20px}
-  .tl .ev::before{
-    content:""; position:absolute; left:-24px; top:7px; width:9px; height:9px; border-radius:50%;
-    background:var(--bg); border:2px solid var(--acc);
-  }
-  .tl .ev.dim::before{border-color:var(--tx3)}
-  .tl .t{font:600 12px/1 var(--mono); color:var(--acc); letter-spacing:.05em}
-  .tl .ev.dim .t{color:var(--tx3)}
-  .tl .h{font-weight:650; font-size:14.5px; margin:5px 0 3px}
-  .tl .b{font-size:13.5px; color:var(--tx2); margin:0}
-
-  /* ---------- calculators ---------- */
-  .calc{background:var(--bg2); border:1px solid var(--line); border-radius:var(--rad); padding:22px}
-  .fields{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-  label{display:block; font:600 11px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--tx3); margin-bottom:6px}
-  input[type=number],select{
-    width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line);
-    background:var(--bg3); color:var(--tx); font-size:15px; font-family:var(--mono);
+  /* ---------- forms ---------- */
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end}
+  .fld{flex:1; min-width:86px}
+  label{display:block; font:600 9.5px/1.4 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--dim); margin-bottom:4px}
+  input,select{
+    width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px;
+    background:var(--bg3); color:var(--tx); font-family:var(--mono); font-size:13px;
   }
   input:focus,select:focus{outline:2px solid var(--acc); outline-offset:1px}
-  .out{margin-top:20px; padding-top:18px; border-top:1px dashed var(--line)}
-  .stats{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
-  .stat{background:var(--bg3); border-radius:10px; padding:13px 15px}
-  .stat .k{font:600 10px/1.3 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--tx3); margin-bottom:5px}
-  .stat .v{font:700 20px/1.15 var(--mono); letter-spacing:-.02em; color:var(--tx)}
-  .stat .v.g{color:var(--acc2)} .stat .v.r{color:var(--bad)} .stat .v.a{color:var(--acc)}
-  .verdict{margin-top:14px; font-size:14px; padding:11px 14px; border-radius:9px; background:var(--bg3); color:var(--tx2); border-left:3px solid var(--tx3)}
-  .verdict.ok{border-left-color:var(--acc2)} .verdict.no{border-left-color:var(--bad)}
+  input::placeholder{color:var(--tx3)}
+  .add{
+    background:var(--acc); border:1px solid var(--acc); color:#181203; border-radius:8px;
+    padding:8px 15px; font:700 11px/1.3 var(--mono); letter-spacing:.07em; text-transform:uppercase; cursor:pointer;
+  }
+  .add:hover{filter:brightness(1.08)}
+  .empty{padding:22px 16px; text-align:center; color:var(--dim); font-size:12.5px}
 
-  /* ---------- misc ---------- */
-  .q{
-    font-family:var(--mono); font-size:13px; background:var(--bg3); border:1px solid var(--line);
-    border-radius:8px; padding:9px 12px; margin:7px 0; color:var(--tx2); word-break:break-word;
-  }
-  .q b{color:var(--acc); font-weight:600}
-  details{border:1px solid var(--line); border-radius:10px; margin-bottom:10px; background:var(--bg2); overflow:hidden}
-  details summary{padding:13px 16px; cursor:pointer; font-weight:650; font-size:14.5px; list-style:none}
-  details summary::-webkit-details-marker{display:none}
-  details summary::before{content:"+ "; color:var(--acc); font-family:var(--mono)}
-  details[open] summary::before{content:"− "}
-  details .body{padding:0 16px 16px; font-size:14px; color:var(--tx2)}
-  details .body p{margin:0 0 10px}
-  details .body p:last-child{margin:0}
+  .alert-hit{background:var(--downbg) !important}
+  .flash{animation:fl .9s ease-out}
+  @keyframes fl{from{background:color-mix(in srgb,var(--acc) 28%,transparent)}to{background:transparent}}
 
-  footer{padding:44px 0 60px; color:var(--tx3); font-size:13px}
-  footer a{color:var(--tx2)}
-  .disc{
-    background:color-mix(in srgb,var(--bad) 8%,var(--bg2)); border:1px solid color-mix(in srgb,var(--bad) 28%,var(--line));
-    border-radius:var(--rad); padding:16px 20px; font-size:14px; color:var(--tx2); margin-top:28px;
-  }
-  .disc b{color:var(--tx)}
-  @media(max-width:640px){
-    header{padding:40px 0 30px} section{padding:42px 0}
-    .stat .v{font-size:17px}
-  }
+  footer{border-top:1px solid var(--line); padding:22px 0 40px; color:var(--dim); font-size:12px; line-height:1.7}
+  footer b{color:var(--tx2)}
+  details.cfg{margin-top:10px}
+  details.cfg summary{cursor:pointer; color:var(--dim); font-family:var(--mono); font-size:11px}
 </style>
 </head>
 <body>
 
-<nav><div class="wrap">
-  <div class="brand">The <span>Part-Time</span> Trader's Desk</div>
-  <a class="nl" href="#reality">Reality</a>
-  <a class="nl" href="#clock">Day</a>
-  <a class="nl" href="#sources">Sources</a>
-  <a class="nl" href="#search">What to search</a>
-  <a class="nl" href="#buy">Buy / Don't buy</a>
-  <a class="nl" href="#tools">Calculators</a>
-  <a class="nl" href="#costs">Costs &amp; tax</a>
-  <a class="nl" href="#calendar">Calendar</a>
-  <a class="nl" href="#scams">Scams</a>
-  <a class="nl" href="#glossary">Glossary</a>
-</div></nav>
-
-<header><div class="wrap">
-  <p class="kicker">India · NSE &amp; BSE · Updated July 2026</p>
-  <h1>Everything a part-time trader<br>should have <em>open in a tab</em>.</h1>
-  <p class="lede">You have a day job. You cannot watch a five-minute chart. This page is built around that constraint: the sources worth checking, the screens worth running, a framework for deciding buy vs. don't-buy, and the costs and taxes that quietly eat the difference.</p>
+<header><div class="wrap top">
+  <div class="brand">Trading <span>Desk</span></div>
+  <div class="status"><span class="dot" id="dot"></span><span class="lbl" id="mstat">Loading</span></div>
+  <div class="spacer"></div>
+  <div class="meta" id="clock">—</div>
+  <div class="meta" id="age">—</div>
+  <button class="btn on" id="auto">Auto</button>
+  <button class="btn" id="refresh">Refresh</button>
+  <a class="btn" href="reference.html" style="text-decoration:none">Reference</a>
 </div></header>
 
-<!-- ============ 01 REALITY ============ -->
-<section id="reality"><div class="wrap">
-  <h2><span class="num">01</span> Start with the base rates</h2>
-  <p class="sub">Before strategy, the arithmetic of who actually makes money. These are SEBI's own numbers from studies of real broker data, not opinion.</p>
+<div class="banner" id="banner"><div class="wrap" id="bannertext"></div></div>
 
-  <div class="grid g4">
-    <div class="card"><div class="stat"><div class="k">Individual F&amp;O traders in loss, FY25</div><div class="v r">91%</div></div>
-      <p style="margin-top:10px">SEBI study of the top 13 brokers, ~96 lakh unique traders.</p></div>
-    <div class="card"><div class="stat"><div class="k">Net losses, FY25</div><div class="v r">₹1.06 L cr</div></div>
-      <p style="margin-top:10px">Up ~41% from ₹74,812 cr in FY24, after transaction costs.</p></div>
-    <div class="card"><div class="stat"><div class="k">In loss, FY22–FY24</div><div class="v r">93%</div></div>
-      <p style="margin-top:10px">₹1.8 lakh crore aggregate. Average loss ≈ ₹2 lakh per trader.</p></div>
-    <div class="card"><div class="stat"><div class="k">Intraday equity traders in loss</div><div class="v r">~70%</div></div>
-      <p style="margin-top:10px">SEBI's separate cash-segment study. Cash intraday is not the safe alternative.</p></div>
-  </div>
+<main class="wrap">
 
-  <div class="note warn"><strong>Read the 91% properly.</strong> It is not "9% are geniuses." Costs alone — STT, brokerage, GST, slippage — mean a trader with zero edge who round-trips frequently converges on a loss with near-certainty. The 9% who profit are disproportionately algorithmic, proprietary, or high-capital. A part-time discretionary trader on a phone during lunch is not in that cohort, and no amount of screen time will change the fee structure.</p></div>
+  <!-- indices -->
+  <div class="idx" id="indices"></div>
 
-  <div class="note good"><strong>What this argues for, if you still want to trade.</strong> Fewer, larger, slower decisions. Positional and swing trades held days to months, sized so a bad one doesn't matter, in liquid large- and mid-caps, funded from money you can genuinely lose. That is the version of active trading that survives a full-time job and a 20% STCG rate. The version that doesn't survive either is weekly options on expiry day.</div>
-</div></section>
-
-<!-- ============ 02 CLOCK ============ -->
-<section id="clock"><div class="wrap">
-  <h2><span class="num">02</span> The trading day, for someone with a job</h2>
-  <p class="sub">All times IST. The bolded rows are the only ones you actually need to be present for. Everything else can be batched into 20 minutes before work and 20 minutes after.</p>
-
-  <div class="grid g2">
-    <div>
-      <div class="tl">
-        <div class="ev"><div class="t">07:30 – 08:30</div><div class="h">Overnight scan (10 min, over coffee)</div><p class="b">SGX/GIFT Nifty, US close, Asian markets, crude, USD/INR, overnight corporate announcements on your holdings. Check nothing else.</p></div>
-        <div class="ev dim"><div class="t">09:00 – 09:08</div><div class="h">Pre-open order entry</div><p class="b">Orders placed and modified freely. Not where you want to be trading — pre-open prices are noisy and thin.</p></div>
-        <div class="ev dim"><div class="t">09:08 – 09:15</div><div class="h">Pre-open matching &amp; buffer</div><p class="b">No modification. Equilibrium price is discovered.</p></div>
-        <div class="ev"><div class="t">09:15 – 09:30</div><div class="h">The open — usually skip it</div><p class="b">Widest spreads, highest volatility, most fake breakouts of the day. If you must act at the open, use limit orders only. Never market orders in the first 15 minutes.</p></div>
-        <div class="ev dim"><div class="t">09:30 – 14:45</div><div class="h">Session — you are at work</div><p class="b">This is what GTT / stop-loss / bracket orders exist for. Set them at 9:30 and close the app. Checking prices from your desk is the single most expensive habit available to a part-time trader.</p></div>
-        <div class="ev"><div class="t">14:45 – 15:20</div><div class="h">The useful window</div><p class="b">If you make one discretionary decision a day, make it here. The day's real trend is established, liquidity is good, and you avoid closing-auction distortion.</p></div>
-        <div class="ev dim"><div class="t">15:20 – 15:30</div><div class="h">Close</div><p class="b">Intraday positions get auto-squared-off by brokers somewhere in 15:00–15:20 depending on segment and broker. Know your broker's exact time.</p></div>
-        <div class="ev dim"><div class="t">15:40 – 16:00</div><div class="h">Closing session</div><p class="b">Trades only at the closing price. Mostly institutional.</p></div>
-        <div class="ev"><div class="t">18:00 – 21:00</div><div class="h">Homework block (20 min)</div><p class="b">Update your journal, read the day's filings for your watchlist, run your weekend screens if it's Friday. Do your thinking when the market is closed and cannot charge you for it.</p></div>
+  <div class="cols c23" style="margin-top:16px">
+    <!-- chart -->
+    <div class="panel">
+      <div class="ph">
+        <h2 id="chartname">Nifty 50</h2>
+        <span class="hint" id="chartmeta"></span>
+        <div class="spacer"></div>
+        <div class="rngbtns" id="ranges"></div>
       </div>
+      <div class="chartbox"><svg class="chart" id="chart"></svg></div>
     </div>
-    <div>
-      <div class="card">
-        <h4>Non-negotiable habits for a part-time trader</h4>
-        <ul class="tick" style="margin-top:6px">
-          <li><b>Every position gets a stop before it gets funded.</b> GTT orders are free at most brokers and survive you being in a meeting.</li>
-          <li><b>Decide at night, execute in the morning.</b> A decision made while the price is moving is a decision made by the price.</li>
-          <li><b>One watchlist, capped at 15 names.</b> You cannot meaningfully follow 60 companies part-time. Nobody can.</li>
-          <li><b>Limit orders by default.</b> Market orders in illiquid mid/small-caps are how you donate to a market maker.</li>
-          <li><b>Written trade log.</b> Entry, exit, thesis, and — critically — the reason you exited. Without it you cannot tell luck from skill, and you will assume skill.</li>
-          <li><b>No trading on phone during work hours.</b> Not a moral point. Partial attention plus leverage is the documented worst combination.</li>
-        </ul>
-      </div>
-      <div class="note" style="margin-top:14px"><strong>Settlement:</strong> Indian equities settle <b>T+1</b> as standard — sell on Monday, funds are usable Tuesday. An optional <b>T+0</b> same-day cycle also runs for the top 500 stocks by market cap (trades in the intraday window, settled the same evening), rolling out progressively as brokers get ready. Check whether your broker actually offers it before relying on it.</div>
-    </div>
-  </div>
-</div></section>
 
-<!-- ============ 03 SOURCES ============ -->
-<section id="sources"><div class="wrap">
-  <h2><span class="num">03</span> The source directory</h2>
-  <p class="sub">Ordered by how much you should trust them. Primary sources — exchanges, the regulator, the company's own filings — first. Opinion last. Type to filter.</p>
-
-  <input type="text" id="filter" placeholder="Filter — try &quot;screener&quot;, &quot;options&quot;, &quot;RBI&quot;, &quot;free&quot;…" autocomplete="off">
-
-  <div class="lgroup" data-g>
-    <h3>Primary — exchanges &amp; regulator <span class="pill a">Trust first</span></h3>
-    <div class="links">
-      <a class="lnk" href="https://www.nseindia.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">NSE India</span><span class="d">Quotes, bhavcopy, corporate announcements, bulk/block deals, insider trading disclosures, delivery percentages.</span></a>
-      <a class="lnk" href="https://www.nseindia.com/option-chain" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">NSE Option Chain</span><span class="d">Live OI, IV and premiums straight from the exchange. The authoritative source — not a broker's redraw of it.</span></a>
-      <a class="lnk" href="https://www.bseindia.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">BSE India</span><span class="d">Corporate announcements often post here first. Sensex, Bankex and their derivatives.</span></a>
-      <a class="lnk" href="https://www.sebi.gov.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">SEBI</span><span class="d">Circulars, orders, enforcement actions, the intermediary register. Check names here before you trust them.</span></a>
-      <a class="lnk" href="https://www.rbi.org.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">RBI</span><span class="d">MPC statements, policy rates, forex reserves, bank credit data. Moves rate-sensitive sectors hard.</span></a>
-      <a class="lnk" href="https://www.nseindia.com/reports/fii-dii" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">FII / DII activity</span><span class="d">Daily net institutional buy-sell in cash and derivatives. Directional context, not a signal on its own.</span></a>
-      <a class="lnk" href="https://www.mca.gov.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">MCA / Ministry of Corporate Affairs</span><span class="d">Company master data, charges, director details. Useful when a small-cap's story doesn't smell right.</span></a>
-      <a class="lnk" href="https://scores.sebi.gov.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">SEBI SCORES</span><span class="d">The official complaint system against brokers and intermediaries. Bookmark it before you need it.</span></a>
+    <!-- sectors -->
+    <div class="panel">
+      <div class="ph"><h2>Sector performance</h2><span class="hint">% today</span></div>
+      <div class="pb"><div class="sect" id="sectors"></div></div>
     </div>
   </div>
 
-  <div class="lgroup" data-g>
-    <h3>Fundamentals &amp; screening</h3>
-    <div class="links">
-      <a class="lnk" href="https://www.screener.in" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">Screener.in</span><span class="d">The default for Indian fundamentals. 10-year financials, custom query screens, saved watchlists. If you use one paid tool, make it this one.</span></a>
-      <a class="lnk" href="https://trendlyne.com" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">Trendlyne</span><span class="d">Analyst estimates vs. actuals, DVM scores, shareholding changes, results calendar, promoter pledge tracking.</span></a>
-      <a class="lnk" href="https://www.tijorifinance.com" target="_blank" rel="noopener"><span class="paid">PAID</span><span class="n">Tijori Finance</span><span class="d">Segment-level and capacity-level data — plant utilisation, product-wise revenue. Where you go past the P&amp;L.</span></a>
-      <a class="lnk" href="https://chartink.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">Chartink</span><span class="d">Technical screener with a large library of community scans. Build once, run every weekend.</span></a>
-      <a class="lnk" href="https://web.stockedge.com" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">StockEdge</span><span class="d">Good mobile-first scans, delivery data, sector performance, FII/DII breakdowns.</span></a>
-      <a class="lnk" href="https://www.screener.in/screens/" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">Screener public screens</span><span class="d">Ready-made screens shared by other users. Read the query, don't just run it.</span></a>
+  <!-- watchlist -->
+  <div class="panel">
+    <div class="ph">
+      <h2>Watchlist</h2><span class="hint" id="wlcount"></span>
+      <div class="spacer"></div>
+      <form class="row" id="wlform" style="gap:6px">
+        <input id="wlsym" placeholder="RELIANCE  or  ^NSEI" style="width:190px" autocomplete="off" aria-label="Add symbol">
+        <button class="add" type="submit">Add</button>
+      </form>
     </div>
-  </div>
-
-  <div class="lgroup" data-g>
-    <h3>Charts &amp; price action</h3>
-    <div class="links">
-      <a class="lnk" href="https://in.tradingview.com" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">TradingView India</span><span class="d">The charting standard. Free tier is genuinely sufficient for swing trading. Alerts on the paid tier are the real feature for someone at a desk job.</span></a>
-      <a class="lnk" href="https://in.investing.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">Investing.com India</span><span class="d">Global indices, commodities, an economic calendar that covers India properly.</span></a>
-      <a class="lnk" href="https://www.nseindia.com/market-data/live-equity-market" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">NSE live market</span><span class="d">Advance/decline, sector indices, 52-week highs and lows, most-active by value.</span></a>
-    </div>
-  </div>
-
-  <div class="lgroup" data-g>
-    <h3>News &amp; filings</h3>
-    <div class="links">
-      <a class="lnk" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">NSE corporate announcements</span><span class="d">Where news actually breaks. Everything you read on a news site was here first.</span></a>
-      <a class="lnk" href="https://www.moneycontrol.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">Moneycontrol</span><span class="d">Broadest Indian markets coverage. Ignore the forums and the "target price" headlines.</span></a>
-      <a class="lnk" href="https://economictimes.indiatimes.com/markets" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">ET Markets</span><span class="d">Fast, high volume, variable quality. Good for knowing what the market is talking about.</span></a>
-      <a class="lnk" href="https://www.business-standard.com/markets" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">Business Standard</span><span class="d">More sober than most. Better on policy and macro than on stock tips.</span></a>
-      <a class="lnk" href="https://www.livemint.com/market" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">Mint</span><span class="d">Strong on corporate strategy and sector deep-dives.</span></a>
-      <a class="lnk" href="https://www.ndtvprofit.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">NDTV Profit</span><span class="d">Management interviews and earnings-call coverage worth watching.</span></a>
-      <a class="lnk" href="https://www.reuters.com/world/india/" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">Reuters India</span><span class="d">For anything where you want a wire service rather than a domestic angle.</span></a>
-    </div>
-  </div>
-
-  <div class="lgroup" data-g>
-    <h3>Macro &amp; economy</h3>
-    <div class="links">
-      <a class="lnk" href="https://data.rbi.org.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">RBI DBIE database</span><span class="d">Every Indian macro series RBI publishes — credit growth, deposits, money supply, sectoral lending.</span></a>
-      <a class="lnk" href="https://www.mospi.gov.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">MoSPI</span><span class="d">CPI inflation, IIP, GDP releases at source, on schedule.</span></a>
-      <a class="lnk" href="https://www.indiabudget.gov.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">Union Budget portal</span><span class="d">The actual Finance Bill and memorandum. Read the memorandum, not the commentary — that's where the tax changes live.</span></a>
-      <a class="lnk" href="https://www.amfiindia.com" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">AMFI</span><span class="d">Monthly mutual fund flows and SIP data. The best available proxy for domestic retail money.</span></a>
-    </div>
-  </div>
-
-  <div class="lgroup" data-g>
-    <h3>Learning — worth the time, costs nothing</h3>
-    <div class="links">
-      <a class="lnk" href="https://zerodha.com/varsity/" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">Zerodha Varsity</span><span class="d">The best free markets education in India, full stop. Modules on TA, FA, options, and taxation. Start with "Markets and Taxation".</span></a>
-      <a class="lnk" href="https://investor.sebi.gov.in" target="_blank" rel="noopener"><span class="free">FREE</span><span class="n">SEBI Investor Website</span><span class="d">Official investor education, rights, and grievance process.</span></a>
-      <a class="lnk" href="https://www.nism.ac.in" target="_blank" rel="noopener"><span class="paid">PAID</span><span class="n">NISM certifications</span><span class="d">If you want to formalise it. NISM Series VIII (Equity Derivatives) is the standard one.</span></a>
-      <a class="lnk" href="https://cleartax.in" target="_blank" rel="noopener"><span class="free">FREE+</span><span class="n">ClearTax</span><span class="d">Practical guides on capital gains, F&amp;O as business income, and ITR-3 filing.</span></a>
-    </div>
-  </div>
-  <p id="noresults" style="display:none; color:var(--tx3); font-size:14px">No matches.</p>
-</div></section>
-
-<!-- ============ 04 SEARCH ============ -->
-<section id="search"><div class="wrap">
-  <h2><span class="num">04</span> What to actually search for</h2>
-  <p class="sub">Vague searching produces vague conviction. These are the specific queries and screens that return something you can act on.</p>
-
-  <h3>Before you buy anything — the ten-minute due diligence</h3>
-  <p style="color:var(--tx2); font-size:14.5px; margin-top:0">Run these in order. If any one of them turns up something ugly, stop; there are 2,000 other listed companies.</p>
-  <div class="q"><b>site:nseindia.com</b> "COMPANY NAME" corporate announcements <span style="color:var(--tx3)">— read the last 6 months of filings yourself</span></div>
-  <div class="q"><b>"COMPANY NAME"</b> promoter pledge shares <span style="color:var(--tx3)">— pledged promoter holding is the single most reliable small-cap red flag</span></div>
-  <div class="q"><b>"COMPANY NAME"</b> auditor resignation OR "qualified opinion" OR resignation independent director</div>
-  <div class="q"><b>"COMPANY NAME"</b> SEBI order OR show cause notice OR NCLT OR insolvency</div>
-  <div class="q"><b>"COMPANY NAME"</b> concall transcript Q1 FY27 <span style="color:var(--tx3)">— read the analyst Q&amp;A section, skip the opening remarks</span></div>
-  <div class="q"><b>"COMPANY NAME"</b> related party transactions annual report</div>
-  <div class="q"><b>"COMPANY NAME"</b> capacity expansion OR capex OR new plant commissioning</div>
-  <div class="q"><b>"SECTOR"</b> India outlook FY27 demand growth <span style="color:var(--tx3)">— you're buying a sector as much as a company</span></div>
-
-  <h3>Screener.in queries worth saving</h3>
-  <div class="tw"><table>
-    <thead><tr><th style="width:33%">Purpose</th><th>Query</th></tr></thead>
-    <tbody>
-      <tr><td><b>Quality compounders</b></td><td class="mono">Return on capital employed &gt; 18 AND Debt to equity &lt; 0.4 AND Sales growth 5Years &gt; 12 AND Profit growth 5Years &gt; 12 AND Market Capitalization &gt; 5000</td></tr>
-      <tr><td><b>Reasonably-priced growth</b></td><td class="mono">Price to Earning &lt; 30 AND Profit growth 3Years &gt; 20 AND Return on equity &gt; 15 AND Market Capitalization &gt; 3000</td></tr>
-      <tr><td><b>Turnarounds (higher risk)</b></td><td class="mono">Profit growth &gt; 40 AND Sales growth &gt; 15 AND Debt to equity &lt; 1 AND Price to Earning &lt; 20</td></tr>
-      <tr><td><b>Cash-generative</b></td><td class="mono">Free cash flow 3years &gt; 0 AND OPM &gt; 15 AND Return on capital employed &gt; 15 AND Pledged percentage &lt; 1</td></tr>
-      <tr><td><b>Dividend + stability</b></td><td class="mono">Dividend yield &gt; 2 AND Debt to equity &lt; 0.5 AND Return on equity &gt; 14 AND Market Capitalization &gt; 10000</td></tr>
-      <tr><td><b>Exclusion filter — always append</b></td><td class="mono">AND Pledged percentage &lt; 5 AND Current price &gt; 30</td></tr>
-    </tbody>
-  </table></div>
-  <p style="color:var(--tx3); font-size:13px; margin-top:10px">Field names occasionally change on Screener; if a query errors, check the field list in their query builder. Market cap figures are in ₹ crore.</p>
-
-  <h3>Chartink scans for a weekend routine</h3>
-  <div class="tw"><table>
-    <thead><tr><th style="width:33%">Setup</th><th>What you're looking for</th></tr></thead>
-    <tbody>
-      <tr><td><b>52-week high breakout</b></td><td>Close crossed above 52-week high, volume &gt; 2× 20-day average, price &gt; ₹50. Strength tends to persist; this is the highest-base-rate technical setup that suits a swing horizon.</td></tr>
-      <tr><td><b>200-DMA reclaim</b></td><td>Close crossed above 200-day SMA after being below it for 20+ sessions. Slow, low-noise, well-suited to someone checking once a day.</td></tr>
-      <tr><td><b>Volume dry-up pullback</b></td><td>Price above 50-DMA, pulled back 5–12% from high, volume below 20-day average. Buyers resting rather than leaving.</td></tr>
-      <tr><td><b>Delivery spike</b></td><td>Delivery percentage &gt; 60% and &gt; 1.5× its 20-day average. Suggests positional accumulation rather than intraday churn.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3>Things worth setting a recurring alert on</h3>
-  <ul class="tick">
-    <li><b>Your holdings' corporate announcement feed</b> — NSE lets you follow specific scrips. Filings beat news by minutes to hours.</li>
-    <li><b>RBI MPC dates</b> — six a year. Rate-sensitives (banks, NBFCs, autos, real estate) move on them.</li>
-    <li><b>Quarterly results dates for your watchlist</b> — Trendlyne's results calendar. Never hold a concentrated position into an earnings date you didn't know about.</li>
-    <li><b>Index rebalancing</b> — NSE announces Nifty/Nifty Next 50 changes semi-annually; inclusion forces passive buying.</li>
-    <li><b>Bulk and block deals</b> — a known investor building or exiting a position is public information, published daily.</li>
-  </ul>
-</div></section>
-
-<!-- ============ 05 BUY / DON'T BUY ============ -->
-<section id="buy"><div class="wrap">
-  <h2><span class="num">05</span> Buy / don't buy</h2>
-  <p class="sub">Not a list of tickers — anyone handing you those, including an AI, is either guessing or selling something, and a specific recommendation would be stale before you finished reading it. What follows is the decision framework, which doesn't expire, plus category-level guidance on what genuinely suits a part-time trader and what genuinely does not.</p>
-
-  <div class="grid g2">
-    <div class="card" style="border-color:color-mix(in srgb,var(--acc2) 30%,var(--line))">
-      <h4><span class="pill g">Green flags</span> Reasons a position is worth taking</h4>
-      <ul class="tick" style="margin-top:12px">
-        <li><b>ROCE consistently above 15–18%</b> across a full cycle, not one good year. The most durable single indicator of a business worth owning.</li>
-        <li><b>Debt-to-equity under 0.5</b>, and interest coverage above 5×. Leverage is what turns a bad quarter into a permanent loss.</li>
-        <li><b>Operating cash flow tracking reported profit</b> over 5 years. If profits rise and OCF doesn't, the profits may not be real.</li>
-        <li><b>Promoter holding stable or rising</b>, with zero or negligible pledging.</li>
-        <li><b>You can explain the business to a friend in two sentences</b>, including how it makes money and who its competitors are.</li>
-        <li><b>Liquid enough to exit</b> — daily traded value comfortably above ₹5 crore, so your order isn't the market.</li>
-        <li><b>A specific, falsifiable thesis</b> with a time horizon. "Capacity doubles by Q3 FY27, margins should hold, re-rating over 12–18 months" is a thesis. "It's going up" is not.</li>
-        <li><b>A defined exit at entry</b> — both the stop-loss and the "thesis was wrong" condition, which are different things.</li>
-      </ul>
-    </div>
-    <div class="card" style="border-color:color-mix(in srgb,var(--bad) 30%,var(--line))">
-      <h4><span class="pill r">Red flags</span> Reasons to walk away regardless of the story</h4>
-      <ul class="tick no" style="margin-top:12px">
-        <li><b>Promoter pledging above ~10%</b>, or rising. Forced margin selling by lenders has destroyed more retail capital in India than any other single mechanism.</li>
-        <li><b>Auditor resigned, or a qualified opinion.</b> Auditors rarely resign for trivial reasons. Treat it as terminal.</li>
-        <li><b>Frequent related-party transactions</b> with unlisted promoter entities. Money is leaving through a door you can't see.</li>
-        <li><b>Receivables growing much faster than sales.</b> Sales booked but not collected are a common precursor to a restatement.</li>
-        <li><b>You heard about it in a Telegram or WhatsApp group.</b> By the time a tip reaches you, you are the exit liquidity. This is the mechanism, not a metaphor.</li>
-        <li><b>Illiquid small-cap in a persistent upper circuit.</b> You can get in. Ask yourself specifically how you get out.</li>
-        <li><b>Recent SEBI action, or a pending investigation.</b></li>
-        <li><b>Averaging down on a losing position with no new information.</b> The most expensive habit in retail investing, and it feels like conviction.</li>
-        <li><b>Borrowed money</b> — margin funding, personal loan, credit card. Leverage plus a job that stops you monitoring is how accounts go to zero rather than just down.</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3>What suits a part-time trader — ranked honestly</h3>
-  <div class="tw"><table>
-    <thead><tr><th>Instrument / style</th><th style="width:16%">Verdict</th><th>Why</th></tr></thead>
-    <tbody>
-      <tr><td><b>Index funds &amp; ETFs (Nifty 50, Nifty Next 50, broad market)</b></td><td><span class="pill g">Core</span></td><td>Unglamorous and correct. This should be the majority of your money, with active trading funded from a separate, smaller pot. Costs are a fraction of active trading, and it requires zero market hours.</td></tr>
-      <tr><td><b>Positional equity — large &amp; quality mid-caps, held weeks to months</b></td><td><span class="pill g">Suits you</span></td><td>Decisions made at night, execution in a 15-minute window, stop-losses that don't need supervision. This is the trading style a job is actually compatible with.</td></tr>
-      <tr><td><b>Swing trading liquid names, 3–15 days</b></td><td><span class="pill a">Workable</span></td><td>Feasible with GTT orders and evening review. Demands genuine discipline about position size, and the cost drag is real at this frequency.</td></tr>
-      <tr><td><b>SIP into equity mutual funds</b></td><td><span class="pill g">Core</span></td><td>Automates the part of investing you're most likely to get wrong: consistency. Direct plans only — regular plans quietly cost you ~1% a year forever.</td></tr>
-      <tr><td><b>Covered calls on holdings you already own</b></td><td><span class="pill a">Advanced</span></td><td>Legitimate income strategy, but requires 1 lot's worth of the underlying — often ₹8–15 lakh. Understand assignment before attempting it.</td></tr>
-      <tr><td><b>Intraday equity</b></td><td><span class="pill r">Not for you</span></td><td>Requires continuous attention you don't have. ~70% of participants lose money even with full attention.</td></tr>
-      <tr><td><b>Weekly index options — buying</b></td><td><span class="pill r">Avoid</span></td><td>The single most reliably loss-making activity available to Indian retail. Theta decay is certain, direction is not, and STT on options premium rose to 0.15% in April 2026. You are paying a fixed toll for a coin flip.</td></tr>
-      <tr><td><b>Option selling without hedges</b></td><td><span class="pill r">Avoid</span></td><td>Small consistent gains, occasional catastrophic loss, margin calls arriving while you're in a meeting. The risk profile is precisely wrong for someone who can't watch the screen.</td></tr>
-      <tr><td><b>Penny stocks / SME platform / illiquid micro-caps</b></td><td><span class="pill r">Avoid</span></td><td>Where pump-and-dump operations live. Thin volumes mean the exit closes exactly when you need it.</td></tr>
-      <tr><td><b>Anything with borrowed money (MTF, loans)</b></td><td><span class="pill r">Avoid</span></td><td>Turns a recoverable drawdown into an unrecoverable one. There is no version of this that suits a part-time trader.</td></tr>
-      <tr><td><b>Crypto derivatives via offshore platforms</b></td><td><span class="pill r">Avoid</span></td><td>Legally murky for Indian residents, 30% flat tax with no loss set-off, 1% TDS, and no regulatory recourse when something goes wrong.</td></tr>
-      <tr><td><b>"Dabba" trading (off-exchange, cash-settled)</b></td><td><span class="pill r">Illegal</span></td><td>A criminal offence in India, not a grey area. No settlement guarantee, no recourse, and legal exposure for you personally.</td></tr>
-    </tbody>
-  </table></div>
-
-  <div class="note"><strong>The allocation that makes all of this survivable.</strong> A common and sensible structure: emergency fund of 6 months' expenses in a liquid fund first, then the large majority of long-term money in index funds and SIPs, and only a deliberately capped slice — often cited as 5–10% of investable assets — in active trading. Size that slice so that losing all of it changes nothing about your life. If that constraint makes trading feel pointless, that is useful information about what you were really doing.</div>
-</div></section>
-
-<!-- ============ 06 TOOLS ============ -->
-<section id="tools"><div class="wrap">
-  <h2><span class="num">06</span> Calculators</h2>
-  <p class="sub">Two numbers most people never compute before entering a trade: how many shares they should buy, and how far the price must move before they merely break even.</p>
-
-  <div class="grid g2">
-    <div class="calc">
-      <h3 style="margin-top:0">Position sizer</h3>
-      <p style="color:var(--tx2); font-size:13.5px; margin:0 0 16px">Work backwards from what you're willing to lose, not from what you want to make.</p>
-      <div class="fields">
-        <div><label for="ps_cap">Trading capital ₹</label><input type="number" id="ps_cap" value="500000" min="0"></div>
-        <div><label for="ps_risk">Risk per trade %</label><input type="number" id="ps_risk" value="1" min="0" step="0.25"></div>
-        <div><label for="ps_ent">Entry price ₹</label><input type="number" id="ps_ent" value="1200" min="0" step="0.05"></div>
-        <div><label for="ps_stop">Stop-loss ₹</label><input type="number" id="ps_stop" value="1128" min="0" step="0.05"></div>
-        <div><label for="ps_tgt">Target ₹ (optional)</label><input type="number" id="ps_tgt" value="1380" min="0" step="0.05"></div>
-      </div>
-      <div class="out">
-        <div class="stats">
-          <div class="stat"><div class="k">Buy quantity</div><div class="v a" id="ps_qty">—</div></div>
-          <div class="stat"><div class="k">Position value</div><div class="v" id="ps_val">—</div></div>
-          <div class="stat"><div class="k">Capital at risk</div><div class="v r" id="ps_amt">—</div></div>
-          <div class="stat"><div class="k">Reward : risk</div><div class="v g" id="ps_rr">—</div></div>
-        </div>
-        <div class="verdict" id="ps_v">Enter your numbers above.</div>
-      </div>
-    </div>
-
-    <div class="calc">
-      <h3 style="margin-top:0">Cost &amp; break-even calculator</h3>
-      <p style="color:var(--tx2); font-size:13.5px; margin:0 0 16px">Indicative charges at a discount broker, FY 2026-27 rates. Verify against your broker's own contract note.</p>
-      <div class="fields">
-        <div><label for="c_seg">Segment</label><select id="c_seg">
-          <option value="del">Equity delivery</option>
-          <option value="intra">Equity intraday</option>
-          <option value="fut">Equity / index futures</option>
-          <option value="opt">Options (on premium)</option>
-        </select></div>
-        <div><label for="c_buy">Buy price ₹</label><input type="number" id="c_buy" value="1200" min="0" step="0.05"></div>
-        <div><label for="c_sell">Sell price ₹</label><input type="number" id="c_sell" value="1260" min="0" step="0.05"></div>
-        <div><label for="c_qty">Quantity</label><input type="number" id="c_qty" value="100" min="1" step="1"></div>
-      </div>
-      <div class="out">
-        <div class="stats">
-          <div class="stat"><div class="k">Total charges</div><div class="v r" id="c_chg">—</div></div>
-          <div class="stat"><div class="k">Gross P&amp;L</div><div class="v" id="c_gross">—</div></div>
-          <div class="stat"><div class="k">Net P&amp;L (pre-tax)</div><div class="v" id="c_net">—</div></div>
-          <div class="stat"><div class="k">Break-even move</div><div class="v a" id="c_be">—</div></div>
-        </div>
-        <div class="verdict" id="c_v">Enter your numbers above.</div>
-        <details style="margin-top:14px"><summary>Charge breakdown</summary><div class="body" id="c_break">—</div></details>
-      </div>
-    </div>
-  </div>
-</div></section>
-
-<!-- ============ 07 COSTS & TAX ============ -->
-<section id="costs"><div class="wrap">
-  <h2><span class="num">07</span> Costs and tax — where the returns actually go</h2>
-  <p class="sub">Most retail traders can quote their broker's brokerage and nothing else. Brokerage is often the smallest line on the contract note.</p>
-
-  <h3>Statutory charges, FY 2026-27</h3>
-  <div class="tw"><table>
-    <thead><tr><th>Charge</th><th>Delivery</th><th>Intraday</th><th>Futures</th><th>Options</th></tr></thead>
-    <tbody>
-      <tr><td><b>STT</b></td><td>0.1% buy + sell</td><td>0.025% sell</td><td>0.05% sell</td><td>0.15% on premium (sell)</td></tr>
-      <tr><td><b>Brokerage</b> (discount)</td><td>often ₹0</td><td>₹20 or 0.03%, lower</td><td>₹20 or 0.03%, lower</td><td>₹20 per order</td></tr>
-      <tr><td><b>Exchange txn charge</b></td><td>~0.00297%</td><td>~0.00297%</td><td>~0.00173%</td><td>~0.035% of premium</td></tr>
-      <tr><td><b>GST</b></td><td colspan="4">18% on (brokerage + exchange txn charge + SEBI fee)</td></tr>
-      <tr><td><b>SEBI turnover fee</b></td><td colspan="4">₹10 per crore of turnover</td></tr>
-      <tr><td><b>Stamp duty</b> (buy side)</td><td>0.015%</td><td>0.003%</td><td>0.002%</td><td>0.003%</td></tr>
-      <tr><td><b>DP charges</b></td><td>~₹15–20 per scrip per sell day</td><td>—</td><td>—</td><td>—</td></tr>
-    </tbody>
-  </table></div>
-  <div class="note warn"><strong>April 2026 change worth knowing.</strong> The Budget 2026-27 raised STT on futures from 0.02% to <b>0.05%</b>, and on options premium (and on exercise) to <b>0.15%</b>. Equity delivery and intraday rates were left unchanged. If you traded F&amp;O with a marginal edge before, that edge has been re-priced against you — re-run your own numbers rather than assuming the strategy still clears costs.</div>
-
-  <h3>Income tax treatment</h3>
-  <div class="tw"><table>
-    <thead><tr><th>Activity</th><th>Classified as</th><th>Rate</th><th>Notes</th></tr></thead>
-    <tbody>
-      <tr><td><b>Equity held &gt; 12 months</b></td><td>Long-term capital gain</td><td><b>12.5%</b> above ₹1.25 lakh/year</td><td>Exemption is per financial year, across all LTCG on listed equity. No indexation.</td></tr>
-      <tr><td><b>Equity held &lt; 12 months</b></td><td>Short-term capital gain</td><td><b>20%</b></td><td>Raised from 15% effective 23 July 2024. Flat — independent of your slab.</td></tr>
-      <tr><td><b>Intraday equity</b></td><td>Speculative business income</td><td>Your slab rate</td><td>Losses can only be set off against speculative gains; carried forward 4 years.</td></tr>
-      <tr><td><b>F&amp;O</b></td><td>Non-speculative business income</td><td>Your slab rate</td><td>Losses set off against most heads except salary; carried forward 8 years if the return is filed on time.</td></tr>
-      <tr><td><b>Dividends</b></td><td>Income from other sources</td><td>Your slab rate</td><td>TDS at 10% above ₹10,000 from a single company in a year.</td></tr>
-      <tr><td><b>Equity mutual funds</b></td><td>Same as equity</td><td>12.5% / 20%</td><td>The 12-month holding threshold applies identically.</td></tr>
-    </tbody>
-  </table></div>
-
-  <div class="note"><strong>New Income Tax Act, live since 1 April 2026.</strong> The Income-tax Act 2025 replaced the 1961 Act with effect from 1 April 2026 — 536 sections instead of 800+, and the "previous year / assessment year" pair collapsed into a single <b>tax year</b>. Rates under both regimes were left unchanged, and income up to ₹12 lakh remains effectively untaxed under the new regime. Practically: section numbers you may have memorised have moved, and your first filing under the new Act covers tax year 2026-27, filed in 2027.</div>
-
-  <div class="grid g2" style="margin-top:20px">
-    <div class="card">
-      <h4>Compliance you can't skip</h4>
-      <ul class="tick" style="margin-top:8px">
-        <li><b>ITR-3</b> if you have any F&amp;O or intraday activity — that's business income, so ITR-1 and ITR-2 are off the table.</li>
-        <li><b>Advance tax</b> in four instalments (15 Jun / 15 Sep / 15 Dec / 15 Mar) once your annual tax liability exceeds ₹10,000. Interest under the shortfall provisions applies otherwise.</li>
-        <li><b>Tax audit</b> may be triggered by turnover thresholds combined with declared profit percentage. If you trade F&amp;O in any volume, get a CA to check — the turnover definition for F&amp;O is not intuitive.</li>
-        <li><b>Download your broker's tax P&amp;L</b> each April, not each July. Reconcile it against your AIS and Form 26AS.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h4>Legitimate ways to reduce the bill</h4>
-      <ul class="tick" style="margin-top:8px">
-        <li><b>Use the ₹1.25 lakh LTCG exemption every year.</b> It doesn't carry forward. Harvesting gains up to the limit annually and immediately re-buying resets your cost base for free.</li>
-        <li><b>Harvest losses before 31 March.</b> Realised losses offset realised gains within the year. Unrealised losses do nothing for you.</li>
-        <li><b>Hold past 12 months where the thesis allows</b> — the difference between 20% and 12.5% is a third of your tax bill for zero extra work.</li>
-        <li><b>Set off and carry forward properly.</b> Business losses carried forward 8 years require the return to be filed by the due date. Miss the date, lose the carry-forward.</li>
-        <li><b>Claim genuine business expenses against F&amp;O income</b> — data subscriptions, internet, advisory fees, depreciation on the machine you trade from.</li>
-      </ul>
-    </div>
-  </div>
-</div></section>
-
-<!-- ============ 08 CALENDAR ============ -->
-<section id="calendar"><div class="wrap">
-  <h2><span class="num">08</span> The recurring calendar</h2>
-  <p class="sub">Events that move Indian markets on a predictable schedule. Knowing they're coming is most of the benefit.</p>
-  <div class="grid g2">
     <div class="tw"><table>
-      <thead><tr><th>When</th><th>What</th></tr></thead>
-      <tbody>
-        <tr><td class="mono">Every Tue</td><td><b>NSE weekly index options expiry</b> (Nifty). Moved to Tuesday from Sept 2025 after SEBI spread expiries across the week. Highest-volatility day on NSE — a bad day to make discretionary decisions.</td></tr>
-        <tr><td class="mono">Every Thu</td><td><b>BSE weekly expiry</b> (Sensex).</td></tr>
-        <tr><td class="mono">Last Tue</td><td><b>NSE monthly F&amp;O expiry.</b> BSE monthly falls on the last Thursday. If either lands on a holiday, expiry moves to the previous trading day.</td></tr>
-        <tr><td class="mono">Jan / Apr / Jul / Oct</td><td><b>Quarterly earnings season.</b> IT companies report first, banks follow. Roughly six weeks of concentrated single-stock volatility.</td></tr>
-        <tr><td class="mono">1 Feb</td><td><b>Union Budget.</b> Read the Finance Bill memorandum, not the speech — transaction tax and capital gains changes live there.</td></tr>
-        <tr><td class="mono">6× a year</td><td><b>RBI Monetary Policy Committee.</b> Roughly every two months. Banks, NBFCs, autos, real estate all reprice.</td></tr>
-      </tbody>
+      <thead><tr>
+        <th class="l">Symbol</th><th class="l">Name</th><th>LTP</th><th>Chg</th><th>Chg %</th>
+        <th>Day range</th><th>52w position</th><th>Trend</th><th></th>
+      </tr></thead>
+      <tbody id="wlbody"></tbody>
     </table></div>
-    <div class="tw"><table>
-      <thead><tr><th>When</th><th>What</th></tr></thead>
-      <tbody>
-        <tr><td class="mono">~12th monthly</td><td><b>CPI inflation</b> (MoSPI). Feeds directly into rate expectations.</td></tr>
-        <tr><td class="mono">~12th monthly</td><td><b>IIP</b> — industrial production, one month lagged.</td></tr>
-        <tr><td class="mono">1st of month</td><td><b>GST collections, auto sales volumes, PMI.</b> The fastest read on real economic activity.</td></tr>
-        <tr><td class="mono">Semi-annual</td><td><b>Nifty index rebalancing.</b> Inclusions force passive buying; exclusions force passive selling.</td></tr>
-        <tr><td class="mono">Daily, ~18:00</td><td><b>FII/DII provisional cash flows</b> on the NSE site.</td></tr>
-        <tr><td class="mono">Overnight</td><td><b>US close, Asian open, crude, USD/INR.</b> Global risk sentiment arrives before our open.</td></tr>
-      </tbody>
-    </table></div>
-  </div>
-  <div class="note"><strong>Practical rule.</strong> Don't initiate a new discretionary position on expiry day or on an MPC morning. The move you see is frequently positioning unwind rather than information, and it reverses. Nothing is lost by trading on Wednesday instead.</div>
-</div></section>
-
-<!-- ============ 09 SCAMS ============ -->
-<section id="scams"><div class="wrap">
-  <h2><span class="num">09</span> How part-time traders actually get robbed</h2>
-  <p class="sub">Almost every scheme below works by exploiting exactly one thing: you cannot watch the market during the day, so you outsource judgement to someone who sounds confident.</p>
-
-  <details><summary>Telegram / WhatsApp "tip" groups and pump-and-dump</summary><div class="body">
-    <p>The mechanism is mechanical, not mysterious. An operator accumulates a thin small-cap quietly over weeks. A "free" group of 50,000 members then receives the "call." Retail buying drives it to upper circuits, the operator sells into that demand, and the price returns to where it started — with your capital now on the operator's side of the ledger. The tip was never a prediction; your buying <em>was</em> the plan.</p>
-    <p><b>Tell:</b> the recommendation is a small-cap you've never heard of, the group is free, and there is urgency. Legitimate research is boring, expensive, and never in a hurry. SEBI has passed numerous orders against exactly this pattern — the operators are frequently identified, usually after the money is gone.</p>
-  </div></details>
-
-  <details><summary>Unregistered "advisors" and guaranteed-return promises</summary><div class="body">
-    <p>Anyone giving personalised investment advice for a fee in India must be a SEBI-registered Investment Adviser or Research Analyst. <b>Verify the registration number on sebi.gov.in yourself</b> — do not trust a screenshot, a certificate image, or a number in an Instagram bio. Registration numbers are checkable in seconds and forged constantly.</p>
-    <p>No registered adviser may promise assured returns. Any guarantee of profit in a market-linked product is, without exception, either a lie or an unregistered deposit scheme.</p>
-  </div></details>
-
-  <details><summary>Dabba trading</summary><div class="body">
-    <p>Off-exchange trading where a broker takes your position on their own books instead of routing it to NSE/BSE. Marketed as cheap — no STT, no GST, high leverage. It is a criminal offence in India for both operator and participant. There is no clearing corporation, so when the operator disappears with a large position against them, there is no settlement guarantee and no SCORES complaint to file. Your legal position is that you participated in an illegal market.</p>
-  </div></details>
-
-  <details><summary>Fake trading apps and "portfolio manager" WhatsApp romance-adjacent scams</summary><div class="body">
-    <p>A recurring pattern: contact begins on a dating app, WhatsApp or LinkedIn, moves to a slick "trading platform" showing rapidly growing balances, and permits small early withdrawals to build trust. When you attempt a large withdrawal, a "tax," "clearance fee," or "margin top-up" is required first. The balance was always a number in a database.</p>
-    <p><b>Rule:</b> money leaves your bank account to a SEBI-registered broker's designated client account and nowhere else. Never to an individual's UPI ID, never to a personal account, never for a fee to unlock your own funds.</p>
-  </div></details>
-
-  <details><summary>Front-running the "expert" — paid research on illiquid names</summary><div class="body">
-    <p>Even where the adviser is genuinely SEBI-registered, a subscriber base of thousands receiving a small-cap recommendation simultaneously creates a stampede the adviser may exit into. Check whether the recommended name can absorb its subscriber base's buying. If the stock's daily traded value is ₹2 crore and the service has 10,000 subscribers, the recommendation is unfollowable by construction.</p>
-  </div></details>
-
-  <div class="card" style="margin-top:22px">
-    <h4>The five-minute verification routine</h4>
-    <ul class="tick" style="margin-top:8px">
-      <li><b>Adviser or research analyst?</b> Search their name and registration number in SEBI's intermediary register directly on sebi.gov.in.</li>
-      <li><b>Broker?</b> Confirm the member code on the NSE or BSE member list, and that funds go to a designated client bank account.</li>
-      <li><b>Holdings?</b> Verify against your CDSL/NSDL consolidated account statement — not your broker's app. That's the independent record.</li>
-      <li><b>Set up CDSL/NSDL SMS and email alerts</b> for every debit from your demat. Unauthorised transfers show up here first.</li>
-      <li><b>Never share</b> your broker password, OTP, or TPIN. No legitimate employee will ever ask. Enable 2FA everywhere.</li>
-      <li><b>Register a nominee</b> on your demat and trading accounts. Unclaimed securities are a genuine and entirely avoidable problem for families.</li>
-      <li><b>Something went wrong?</b> File on SEBI SCORES. It is a real process with real timelines, and it works better than most people expect.</li>
-    </ul>
-  </div>
-</div></section>
-
-<!-- ============ 10 JOURNAL ============ -->
-<section id="journal"><div class="wrap">
-  <h2><span class="num">10</span> The trade journal</h2>
-  <p class="sub">The single highest-return habit available to a part-time trader, and the one almost nobody keeps. Without it you cannot distinguish a good decision from a lucky one — and memory will always reconstruct your winners as skill and your losers as bad luck.</p>
-  <div class="tw"><table>
-    <thead><tr><th>Column</th><th>Fill in</th><th>Why it matters</th></tr></thead>
-    <tbody>
-      <tr><td><b>Date &amp; instrument</b></td><td>Entry date, scrip, segment</td><td>Basic record</td></tr>
-      <tr><td><b>Thesis, one sentence</b></td><td>Why this, why now</td><td>If you can't write it in one sentence, you don't have one</td></tr>
-      <tr><td><b>Entry, stop, target</b></td><td>All three, before entering</td><td>Makes reward:risk explicit rather than assumed</td></tr>
-      <tr><td><b>Position size &amp; % of capital</b></td><td>Quantity and value</td><td>Reveals whether you size by conviction — which is where most damage happens</td></tr>
-      <tr><td><b>Invalidation</b></td><td>What would prove the thesis wrong</td><td>Distinct from a stop-loss. A stop is about price; invalidation is about the story</td></tr>
-      <tr><td><b>Exit &amp; reason</b></td><td>Stop hit / target hit / thesis broke / panicked / bored</td><td>The most valuable column by far. "Panicked" and "bored" appearing repeatedly is the finding</td></tr>
-      <tr><td><b>Net P&amp;L after charges</b></td><td>Post all costs and tax provision</td><td>The only number that is actually yours</td></tr>
-      <tr><td><b>Note to self</b></td><td>One line, written the same evening</td><td>Written a week later it's fiction</td></tr>
-    </tbody>
-  </table></div>
-  <div class="note good"><strong>Review monthly, not daily.</strong> Sort by the exit-reason column. If most of your losses share a reason — exited early, no stop, sized too large, traded on someone else's tip — you have found the one change that would improve your results more than any new indicator will. This is the entire value of the exercise.</div>
-</div></section>
-
-<!-- ============ 11 GLOSSARY ============ -->
-<section id="glossary"><div class="wrap">
-  <h2><span class="num">11</span> Glossary</h2>
-  <p class="sub">Terms you'll meet in an Indian context specifically.</p>
-  <div class="grid g3">
-    <div class="card"><h4>STT</h4><p>Securities Transaction Tax. Levied on exchange trades, unavoidable, and a meaningful part of the cost of frequent trading.</p></div>
-    <div class="card"><h4>GTT</h4><p>Good Till Triggered. A standing order that fires when a price condition is met — often valid a year. The part-time trader's most important tool.</p></div>
-    <div class="card"><h4>Circuit limit</h4><p>Exchange-set daily price band. In upper circuit there are only buyers; in lower circuit, only sellers and no exit.</p></div>
-    <div class="card"><h4>Delivery percentage</h4><p>Share of volume actually settled into demat rather than squared off intraday. High delivery suggests genuine accumulation.</p></div>
-    <div class="card"><h4>Promoter pledging</h4><p>Promoter shares pledged as loan collateral. If the price falls, lenders sell — accelerating the fall. A major red flag.</p></div>
-    <div class="card"><h4>MTF</h4><p>Margin Trading Facility. Broker-funded leverage on delivery trades, at interest. Amplifies losses precisely as much as gains.</p></div>
-    <div class="card"><h4>Bulk / block deal</h4><p>Large trades the exchange must disclose. Published daily; shows what large investors did, after they did it.</p></div>
-    <div class="card"><h4>ASM / GSM</h4><p>Additional and Graded Surveillance Measures. Exchange flags on stocks with unusual price action. Higher margins, restricted trading. Treat as a warning.</p></div>
-    <div class="card"><h4>T+1 / T+0</h4><p>Settlement cycles. T+1 is standard for Indian equities; optional T+0 same-day settlement runs for the top 500 stocks.</p></div>
-    <div class="card"><h4>Lot size</h4><p>The fixed quantity per F&amp;O contract. SEBI raised index lot sizes materially in late 2024, pushing minimum contract value well above ₹10 lakh.</p></div>
-    <div class="card"><h4>ROCE</h4><p>Return on Capital Employed. The best single-number test of whether a business is worth owning at all.</p></div>
-    <div class="card"><h4>Concall</h4><p>Quarterly earnings conference call. The analyst Q&amp;A is where the useful information is; the prepared remarks are marketing.</p></div>
+    <div class="empty" id="wlempty" style="display:none">Watchlist is empty. Add a symbol above — plain NSE tickers work (<span class="num">TCS</span>), and <span class="num">.NS</span> is appended automatically.</div>
   </div>
 
-  <div class="disc">
-    <b>This page is educational, not investment advice.</b> It is not personalised to your finances, goals, or risk tolerance, and nothing here is a recommendation to buy or sell any security. It was assembled in July 2026 — tax rates, transaction charges, expiry schedules and regulations in India change frequently, often at the Budget, and figures here may be out of date by the time you read them. Verify statutory rates against the Income Tax Department, SEBI and your broker's own contract note before acting. For anything material, consult a SEBI-registered investment adviser and a qualified CA. Trading in securities involves real risk of loss, and by SEBI's own published data, the large majority of individual participants in F&amp;O lose money.
+  <div class="cols c11">
+    <!-- portfolio -->
+    <div class="panel">
+      <div class="ph"><h2>Portfolio</h2><span class="hint">stored in this browser only</span></div>
+      <div class="pb">
+        <form class="row" id="pfform">
+          <div class="fld"><label for="pfsym">Symbol</label><input id="pfsym" placeholder="INFY" autocomplete="off"></div>
+          <div class="fld"><label for="pfqty">Qty</label><input id="pfqty" type="number" min="0" step="any" placeholder="50"></div>
+          <div class="fld"><label for="pfavg">Avg cost ₹</label><input id="pfavg" type="number" min="0" step="any" placeholder="1450"></div>
+          <button class="add" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th class="l">Symbol</th><th>Qty</th><th>Avg</th><th>LTP</th><th>Invested</th>
+          <th>Value</th><th>P&amp;L</th><th>P&amp;L %</th><th>Day</th><th>Wt</th><th></th>
+        </tr></thead>
+        <tbody id="pfbody"></tbody>
+        <tfoot id="pffoot"></tfoot>
+      </table></div>
+      <div class="empty" id="pfempty">No holdings yet. Add one above to track live P&amp;L.</div>
+    </div>
+
+    <!-- alerts + global -->
+    <div>
+      <div class="panel">
+        <div class="ph"><h2>Price alerts</h2><span class="hint">checked on every refresh</span></div>
+        <div class="pb">
+          <form class="row" id="alform">
+            <div class="fld"><label for="alsym">Symbol</label><input id="alsym" placeholder="SBIN" autocomplete="off"></div>
+            <div class="fld" style="max-width:110px"><label for="aldir">Trigger</label>
+              <select id="aldir"><option value="above">Rises above</option><option value="below">Falls below</option></select></div>
+            <div class="fld"><label for="alpx">Price ₹</label><input id="alpx" type="number" min="0" step="any" placeholder="820"></div>
+            <button class="add" type="submit">Set</button>
+          </form>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th class="l">Symbol</th><th class="l">Condition</th><th>LTP</th><th>Distance</th><th>Status</th><th></th></tr></thead>
+          <tbody id="albody"></tbody>
+        </table></div>
+        <div class="empty" id="alempty">No alerts set.</div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><h2>Global cues</h2><span class="hint">overnight &amp; commodities</span></div>
+        <div class="tw"><table>
+          <thead><tr><th class="l">Market</th><th>Last</th><th>Chg %</th><th>Trend</th></tr></thead>
+          <tbody id="glbody"></tbody>
+        </table></div>
+      </div>
+    </div>
   </div>
-</div></section>
+</main>
 
 <footer><div class="wrap">
-  <p style="margin:0 0 8px"><b style="color:var(--tx2)">Primary sources</b> — SEBI studies on individual F&amp;O and intraday trader P&amp;L; SEBI circulars on settlement cycles and expiry-day rationalisation; Union Budget 2024-25 and 2026-27 (capital gains and STT); the Income-tax Act 2025, effective 1 April 2026; NSE and BSE expiry schedules effective September 2025.</p>
-  <p style="margin:0">Built for a part-time trader who would rather read the primary source. Last reviewed July 2026.</p>
+  <p style="margin:0 0 8px"><b>Data</b> is fetched server-side through this site's own <span class="num">/api/market</span> function and is <b>delayed, not real-time</b> — the age of the last tick is shown in the header, and you should assume roughly 15 minutes during market hours. It is adequate for monitoring positions and running screens. It is not adequate for execution decisions, and it is not a substitute for your broker's terminal, which is the only price you actually transact at.</p>
+  <p style="margin:0 0 8px">Sourced from Yahoo Finance's public endpoints. Occasional gaps, bad ticks and symbol changes are normal for a free feed — verify anything that looks surprising against NSE or your broker before acting on it. Watchlist, portfolio and alerts are stored in this browser's localStorage only: nothing is uploaded, and clearing site data erases them.</p>
+  <p style="margin:0">Educational and monitoring use. Not investment advice. See the <a href="reference.html">reference page</a> for costs, taxes, and the buy / don't-buy framework.</p>
+  <details class="cfg"><summary>Advanced — API endpoint</summary>
+    <div class="row" style="margin-top:8px; max-width:420px">
+      <div class="fld"><label for="apibase">Endpoint path</label><input id="apibase" placeholder="/api/market"></div>
+      <button class="add" id="apisave" type="button">Save</button>
+    </div>
+    <p style="margin:8px 0 0; font-size:11.5px">Only change this if you host the function elsewhere. Stored locally.</p>
+  </details>
 </div></footer>
 
 <script>
 (function(){
-  var fmt = function(n){
-    if(!isFinite(n)) return '—';
-    return '₹' + Math.round(n).toLocaleString('en-IN');
-  };
-  var fmt2 = function(n){
-    if(!isFinite(n)) return '—';
-    return '₹' + n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-  };
-  var num = function(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; };
+'use strict';
 
-  /* ---------- link filter ---------- */
-  var f = document.getElementById('filter');
-  var groups = [].slice.call(document.querySelectorAll('[data-g]'));
-  var nores = document.getElementById('noresults');
-  f.addEventListener('input', function(){
-    var q = f.value.trim().toLowerCase(), any = false;
-    groups.forEach(function(g){
-      var shown = 0;
-      [].slice.call(g.querySelectorAll('.lnk')).forEach(function(a){
-        var hit = !q || a.textContent.toLowerCase().indexOf(q) > -1;
-        a.style.display = hit ? '' : 'none';
-        if(hit) shown++;
-      });
-      g.style.display = shown ? '' : 'none';
-      if(shown) any = true;
+/* ===================== config ===================== */
+var LS = {
+  wl:'itd.watchlist.v1', pf:'itd.holdings.v1', al:'itd.alerts.v1',
+  api:'itd.api.v1', sel:'itd.chartsym.v1', rng:'itd.chartrange.v1'
+};
+var API = localStorage.getItem(LS.api) || '/api/market';
+
+var INDICES = [
+  {s:'^NSEI',       n:'Nifty 50'},
+  {s:'^BSESN',      n:'Sensex'},
+  {s:'^NSEBANK',    n:'Bank Nifty'},
+  {s:'NIFTY_MIDCAP_100.NS', n:'Midcap 100'},
+  {s:'^INDIAVIX',   n:'India VIX'}
+];
+var SECTORS = [
+  {s:'^CNXIT',n:'IT'},{s:'^NSEBANK',n:'Bank'},{s:'^CNXAUTO',n:'Auto'},
+  {s:'^CNXPHARMA',n:'Pharma'},{s:'^CNXFMCG',n:'FMCG'},{s:'^CNXMETAL',n:'Metal'},
+  {s:'^CNXENERGY',n:'Energy'},{s:'^CNXREALTY',n:'Realty'},{s:'^CNXPSUBANK',n:'PSU Bank'},
+  {s:'^CNXINFRA',n:'Infra'},{s:'NIFTY_FIN_SERVICE.NS',n:'Fin Services'},{s:'^CNXCONSUM',n:'Consumption'}
+];
+var GLOBAL = [
+  {s:'^GSPC',n:'S&P 500'},{s:'^IXIC',n:'Nasdaq'},{s:'^N225',n:'Nikkei 225'},
+  {s:'^HSI',n:'Hang Seng'},{s:'^FTSE',n:'FTSE 100'},{s:'INR=X',n:'USD/INR'},
+  {s:'CL=F',n:'Crude (WTI)'},{s:'BZ=F',n:'Brent'},{s:'GC=F',n:'Gold'},{s:'^VIX',n:'CBOE VIX'}
+];
+var RANGES = [
+  {k:'1D',range:'1d',interval:'5m'},   {k:'5D',range:'5d',interval:'15m'},
+  {k:'1M',range:'1mo',interval:'1d'},  {k:'6M',range:'6mo',interval:'1d'},
+  {k:'1Y',range:'1y',interval:'1d'}
+];
+
+/* ===================== state ===================== */
+var Q = {};                       // symbol -> quote
+var UNRESOLVED = {};              // symbol -> true, when upstream has no such ticker
+var watchlist = load(LS.wl, ['RELIANCE.NS','TCS.NS','HDFCBANK.NS','INFY.NS','ICICIBANK.NS','SBIN.NS']);
+var holdings  = load(LS.pf, []);
+var alerts    = load(LS.al, []);
+var chartSym  = localStorage.getItem(LS.sel) || '^NSEI';
+var chartRange= localStorage.getItem(LS.rng) || '1D';
+var autoOn = true, timer = null, chartCache = {};
+
+function load(k, dflt){
+  try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? dflt : v; }
+  catch(e){ return dflt; }
+}
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+var $ = function(id){ return document.getElementById(id); };
+
+/* ===================== formatting ===================== */
+function nf(v, d){
+  if(v == null || !isFinite(v)) return '—';
+  return v.toLocaleString('en-IN',{minimumFractionDigits:d==null?2:d, maximumFractionDigits:d==null?2:d});
+}
+function sgn(v, d){
+  if(v == null || !isFinite(v)) return '—';
+  return (v > 0 ? '+' : '') + nf(v, d);
+}
+function cls(v){ return v == null || !isFinite(v) ? 'flat' : (v > 0 ? 'up' : (v < 0 ? 'down' : 'flat')); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/** Bare ticker -> Yahoo symbol. Indices and FX pass through untouched. */
+function normSym(raw){
+  var s = String(raw||'').trim().toUpperCase();
+  if(!s) return '';
+  if(s.charAt(0) === '^' || s.indexOf('.') > -1 || s.indexOf('=') > -1) return s;
+  return s + '.NS';
+}
+function shortName(sym){
+  var q = Q[sym];
+  if(q && q.name) return q.name;
+  return sym.replace(/\.NS$/,'').replace(/^\^/,'');
+}
+
+/* ===================== IST clock & market status ===================== */
+function istNow(){
+  var p = new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Asia/Kolkata', hour12:false, weekday:'short',
+    year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', second:'2-digit'
+  }).formatToParts(new Date());
+  var o = {};
+  p.forEach(function(x){ o[x.type] = x.value; });
+  return {
+    wd: o.weekday, y:+o.year, mo:+o.month, d:+o.day,
+    h:+o.hour, mi:+o.minute, s:+o.second,
+    mins: (+o.hour)*60 + (+o.minute),
+    date: o.year+'-'+o.month+'-'+o.day,
+    hhmmss: o.hour+':'+o.minute+':'+o.second
+  };
+}
+function pad(n){ return (n<10?'0':'')+n; }
+function marketStatus(){
+  var t = istNow();
+  var weekend = (t.wd === 'Sat' || t.wd === 'Sun');
+  if(weekend) return {k:'closed', label:'Closed', note:'Weekend'};
+  if(t.mins < 540)  return {k:'closed', label:'Pre-market', note:'Opens '+countdown(540 - t.mins)};
+  if(t.mins < 555)  return {k:'pre',    label:'Pre-open',   note:'Session opens '+countdown(555 - t.mins)};
+  if(t.mins < 930)  return {k:'open',   label:'Open',       note:'Closes '+countdown(930 - t.mins)};
+  return {k:'closed', label:'Closed', note:'Opens 09:15 tomorrow'};
+}
+function countdown(m){
+  if(m >= 60) return 'in '+Math.floor(m/60)+'h '+(m%60)+'m';
+  return 'in '+m+'m';
+}
+function tickClock(){
+  var t = istNow(), st = marketStatus();
+  // A weekday that looks open but whose feed is stuck on an earlier date is a holiday.
+  var nifty = Q['^NSEI'];
+  if(st.k !== 'closed' && nifty && nifty.marketTime){
+    var fd = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'})
+      .formatToParts(new Date(nifty.marketTime*1000));
+    var m = {}; fd.forEach(function(x){ m[x.type]=x.value; });
+    if(m.year+'-'+m.month+'-'+m.day !== t.date){ st = {k:'closed', label:'Closed', note:'Holiday — last session '+m.day+'/'+m.month}; }
+  }
+  $('dot').className = 'dot' + (st.k==='open' ? ' live' : (st.k==='pre' ? ' pre' : ''));
+  $('mstat').textContent = st.label;
+  $('clock').textContent = t.hhmmss + ' IST · ' + st.note;
+
+  if(nifty && nifty.marketTime){
+    var age = Math.max(0, Math.round((Date.now()/1000 - nifty.marketTime)/60));
+    var d = new Date(nifty.marketTime*1000).toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour12:false});
+    $('age').textContent = 'Data ' + d + ' · ' + (age<1 ? 'just now' : age+'m old');
+  }
+}
+
+/* ===================== data fetch ===================== */
+function fetchQuotes(symbols, range, interval){
+  var u = API + '?symbols=' + encodeURIComponent(symbols.join(','))
+        + '&range=' + (range||'1d') + '&interval=' + (interval||'5m');
+  return fetch(u, {headers:{Accept:'application/json'}}).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+function banner(msg){
+  var b = $('banner');
+  if(!msg){ b.className = 'banner'; return; }
+  b.className = 'banner show';
+  $('bannertext').innerHTML = msg;
+}
+
+function allSymbols(){
+  var set = {};
+  function add(s){ if(s) set[s] = 1; }
+  INDICES.forEach(function(x){ add(x.s); });
+  SECTORS.forEach(function(x){ add(x.s); });
+  GLOBAL.forEach(function(x){ add(x.s); });
+  watchlist.forEach(add);
+  holdings.forEach(function(h){ add(h.sym); });
+  alerts.forEach(function(a){ add(a.sym); });
+  add(chartSym);
+  return Object.keys(set);
+}
+
+var loading = false, queued = false;
+function refresh(){
+  // Adding a symbol triggers a refresh that may land mid-flight. Dropping it
+  // would leave the new row stuck on "loading…" until the next poll, so queue
+  // one follow-up instead.
+  if(loading){ queued = true; return Promise.resolve(); }
+  loading = true;
+  $('refresh').textContent = '…';
+  return fetchQuotes(allSymbols(), '1d', '5m').then(function(d){
+    if(!d || !d.quotes) throw new Error('bad payload');
+    Q = d.quotes;
+    UNRESOLVED = {};
+    (d.unresolved || []).forEach(function(s){ UNRESOLVED[s] = true; });
+    banner(d.unresolved && d.unresolved.length
+      ? 'No data for <b>' + esc(d.unresolved.join(', ')) + '</b>. Check the ticker against NSE — listed names do change. '
+        + 'Tata Motors, for instance, became <code>TMPV</code> after its demerger, and the old symbol no longer resolves.'
+      : '');
+    renderAll();
+    checkAlerts();
+    tickClock();
+  }).catch(function(e){
+    banner('Could not reach the market data endpoint at <code>' + esc(API) + '</code> (' + esc(e.message) + '). '
+      + 'This page needs its Netlify function deployed alongside it — opening the HTML file directly from disk will not work. '
+      + 'Run <code>netlify dev</code> locally, or deploy the folder to Netlify.');
+  }).then(function(){
+    loading = false;
+    $('refresh').textContent = 'Refresh';
+    if(queued){ queued = false; return refresh(); }
+  });
+}
+
+/* ===================== sparkline ===================== */
+function sparkSVG(vals, up){
+  if(!vals || vals.length < 2) return '';
+  var w = 100, h = 30, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var span = (hi - lo) || 1;
+  var pts = vals.map(function(v,i){
+    var x = (i/(vals.length-1))*w;
+    var y = h - ((v-lo)/span)*h;
+    return x.toFixed(2)+','+y.toFixed(2);
+  });
+  var color = up ? 'var(--up)' : 'var(--down)';
+  var id = 'g' + Math.random().toString(36).slice(2,8);
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'
+    + '<defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1">'
+    + '<stop offset="0%" stop-color="'+color+'" stop-opacity=".28"/>'
+    + '<stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'
+    + '<polygon points="0,'+h+' '+pts.join(' ')+' '+w+','+h+'" fill="url(#'+id+')"/>'
+    + '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="1.5" '
+    + 'vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+}
+function rangeBar(lo, hi, cur){
+  if(lo == null || hi == null || cur == null || hi <= lo) return '';
+  var p = Math.max(0, Math.min(100, ((cur-lo)/(hi-lo))*100));
+  return '<div class="rbar"><i style="left:calc('+p.toFixed(1)+'% - 1px)"></i></div>';
+}
+
+/* ===================== renderers ===================== */
+function renderIndices(){
+  $('indices').innerHTML = INDICES.map(function(x){
+    var q = Q[x.s];
+    if(!q) return '<div class="icard"><div class="nm">'+esc(x.n)+'</div><div class="px">—</div></div>';
+    var u = q.change >= 0;
+    return '<div class="icard'+(chartSym===x.s?' sel':'')+'" data-sym="'+esc(x.s)+'">'
+      + '<div class="nm"><span>'+esc(x.n)+'</span></div>'
+      + '<div class="px num">'+nf(q.price)+'</div>'
+      + '<div class="ch num '+cls(q.change)+'">'+sgn(q.change)+' ('+sgn(q.changePct)+'%)</div>'
+      + '<div class="sp">'+sparkSVG(q.spark, u)+'</div>'
+      + '<div class="rng">'+rangeBar(q.dayLow,q.dayHigh,q.price)
+      + '<div class="rlbl"><span>'+nf(q.dayLow)+'</span><span>'+nf(q.dayHigh)+'</span></div></div>'
+      + '</div>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('.icard[data-sym]'), function(el){
+    el.addEventListener('click', function(){ selectChart(el.getAttribute('data-sym')); });
+  });
+}
+
+function renderSectors(){
+  var rows = SECTORS.map(function(x){
+    var q = Q[x.s];
+    return {n:x.n, v: q && isFinite(q.changePct) ? q.changePct : null};
+  }).filter(function(r){ return r.v != null; })
+    .sort(function(a,b){ return b.v - a.v; });
+
+  if(!rows.length){ $('sectors').innerHTML = '<div class="empty">No sector data.</div>'; return; }
+  var max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.v); })) || 1;
+
+  $('sectors').innerHTML = rows.map(function(r){
+    var w = (Math.abs(r.v)/max) * 49;
+    var pos = r.v >= 0;
+    var style = pos
+      ? 'left:50%; width:'+w.toFixed(1)+'%; background:var(--up)'
+      : 'right:50%; width:'+w.toFixed(1)+'%; background:var(--down)';
+    return '<div class="srow"><div class="sn">'+esc(r.n)+'</div>'
+      + '<div class="strack"><span class="mid"></span><b style="'+style+'"></b></div>'
+      + '<div class="sv '+cls(r.v)+'">'+sgn(r.v)+'%</div></div>';
+  }).join('');
+}
+
+function renderWatchlist(){
+  $('wlcount').textContent = watchlist.length + ' symbols';
+  $('wlempty').style.display = watchlist.length ? 'none' : '';
+  $('wlbody').innerHTML = watchlist.map(function(s){
+    var q = Q[s];
+    if(!q){
+      // Distinguish "not fetched yet" from "this ticker does not exist" — the
+      // second needs the user to act, and silently saying "loading" hides that.
+      var dead = UNRESOLVED[s];
+      return '<tr><td class="l sym" style="'+(dead?'color:var(--down)':'')+'">'+esc(s.replace(/\.NS$/,''))+'</td>'
+        + '<td class="l nm" colspan="7">'
+        + (dead ? '<span class="down">no such ticker upstream — check it on NSE</span>' : 'loading…')
+        + '</td><td><span class="x" data-del="'+esc(s)+'">✕</span></td></tr>';
+    }
+    var pos52 = (q.w52Low!=null && q.w52High!=null && q.w52High>q.w52Low)
+      ? ((q.price-q.w52Low)/(q.w52High-q.w52Low))*100 : null;
+    return '<tr>'
+      + '<td class="l sym">'+esc(s.replace(/\.NS$/,''))+'</td>'
+      + '<td class="l nm" title="'+esc(q.name)+'">'+esc(q.name)+'</td>'
+      + '<td class="num" style="color:var(--tx); font-weight:650">'+nf(q.price)+'</td>'
+      + '<td class="num '+cls(q.change)+'">'+sgn(q.change)+'</td>'
+      + '<td><span class="chip '+(q.change>=0?'u':'d')+'">'+sgn(q.changePct)+'%</span></td>'
+      + '<td style="min-width:96px">'+rangeBar(q.dayLow,q.dayHigh,q.price)
+        + '<div class="rlbl"><span>'+nf(q.dayLow,1)+'</span><span>'+nf(q.dayHigh,1)+'</span></div></td>'
+      + '<td class="num">'+(pos52==null?'—':pos52.toFixed(0)+'%')+'</td>'
+      + '<td style="width:110px; height:30px">'+sparkSVG(q.spark, q.change>=0)+'</td>'
+      + '<td><span class="x" data-del="'+esc(s)+'" title="Remove">✕</span></td>'
+      + '</tr>';
+  }).join('');
+  bindDelete('wlbody', function(sym){
+    watchlist = watchlist.filter(function(x){ return x !== sym; });
+    save(LS.wl, watchlist); renderWatchlist();
+  });
+}
+
+function renderPortfolio(){
+  $('pfempty').style.display = holdings.length ? 'none' : '';
+  if(!holdings.length){ $('pfbody').innerHTML=''; $('pffoot').innerHTML=''; return; }
+
+  var tInv = 0, tVal = 0, tDay = 0, priced = [];
+  holdings.forEach(function(h){
+    var q = Q[h.sym];
+    var inv = h.qty * h.avg;
+    var val = q ? h.qty * q.price : null;
+    tInv += inv;
+    if(val != null){ tVal += val; tDay += h.qty * (q.change || 0); }
+    priced.push({h:h, q:q, inv:inv, val:val});
+  });
+
+  $('pfbody').innerHTML = priced.map(function(r){
+    var h = r.h, q = r.q;
+    var pl = r.val == null ? null : r.val - r.inv;
+    var plp = (pl == null || !r.inv) ? null : (pl/r.inv)*100;
+    var day = q ? h.qty * (q.change||0) : null;
+    var wt = (tVal && r.val != null) ? (r.val/tVal)*100 : null;
+    return '<tr>'
+      + '<td class="l sym">'+esc(h.sym.replace(/\.NS$/,''))+'</td>'
+      + '<td class="num">'+nf(h.qty,0)+'</td>'
+      + '<td class="num">'+nf(h.avg)+'</td>'
+      + '<td class="num" style="color:var(--tx)">'+(q?nf(q.price):'—')+'</td>'
+      + '<td class="num">'+nf(r.inv,0)+'</td>'
+      + '<td class="num">'+(r.val==null?'—':nf(r.val,0))+'</td>'
+      + '<td class="num '+cls(pl)+'">'+(pl==null?'—':sgn(pl,0))+'</td>'
+      + '<td class="num '+cls(plp)+'">'+(plp==null?'—':sgn(plp)+'%')+'</td>'
+      + '<td class="num '+cls(day)+'">'+(day==null?'—':sgn(day,0))+'</td>'
+      + '<td class="num">'+(wt==null?'—':wt.toFixed(1)+'%')+'</td>'
+      + '<td><span class="x" data-del="'+esc(h.sym)+'" title="Remove">✕</span></td>'
+      + '</tr>';
+  }).join('');
+
+  var tpl = tVal - tInv, tplp = tInv ? (tpl/tInv)*100 : null;
+  $('pffoot').innerHTML = '<tr><td class="l">Total</td><td colspan="3"></td>'
+    + '<td class="num">'+nf(tInv,0)+'</td><td class="num">'+nf(tVal,0)+'</td>'
+    + '<td class="num '+cls(tpl)+'">'+sgn(tpl,0)+'</td>'
+    + '<td class="num '+cls(tplp)+'">'+(tplp==null?'—':sgn(tplp)+'%')+'</td>'
+    + '<td class="num '+cls(tDay)+'">'+sgn(tDay,0)+'</td><td colspan="2"></td></tr>';
+
+  bindDelete('pfbody', function(sym){
+    holdings = holdings.filter(function(x){ return x.sym !== sym; });
+    save(LS.pf, holdings); renderPortfolio();
+  });
+}
+
+function renderGlobal(){
+  $('glbody').innerHTML = GLOBAL.map(function(x){
+    var q = Q[x.s];
+    if(!q) return '<tr><td class="l sym">'+esc(x.n)+'</td><td colspan="3"></td></tr>';
+    var dp = x.s === 'INR=X' ? 3 : 2;
+    return '<tr><td class="l sym">'+esc(x.n)+'</td>'
+      + '<td class="num" style="color:var(--tx)">'+nf(q.price,dp)+'</td>'
+      + '<td><span class="chip '+(q.change>=0?'u':'d')+'">'+sgn(q.changePct)+'%</span></td>'
+      + '<td style="width:96px; height:26px">'+sparkSVG(q.spark, q.change>=0)+'</td></tr>';
+  }).join('');
+}
+
+function renderAlerts(){
+  $('alempty').style.display = alerts.length ? 'none' : '';
+  $('albody').innerHTML = alerts.map(function(a, i){
+    var q = Q[a.sym];
+    var dist = q ? ((a.px - q.price)/q.price)*100 : null;
+    return '<tr class="'+(a.hit?'alert-hit':'')+'">'
+      + '<td class="l sym">'+esc(a.sym.replace(/\.NS$/,''))+'</td>'
+      + '<td class="l">'+(a.dir==='above'?'▲ above':'▼ below')+' <span class="num">'+nf(a.px)+'</span></td>'
+      + '<td class="num">'+(q?nf(q.price):'—')+'</td>'
+      + '<td class="num '+(dist==null?'':(Math.abs(dist)<2?'up':''))+'">'+(dist==null?'—':sgn(dist)+'%')+'</td>'
+      + '<td>'+(a.hit?'<span class="chip d">TRIGGERED</span>':'<span style="color:var(--dim)">watching</span>')+'</td>'
+      + '<td><span class="x" data-idx="'+i+'" title="Remove">✕</span></td></tr>';
+  }).join('');
+  [].forEach.call($('albody').querySelectorAll('[data-idx]'), function(el){
+    el.addEventListener('click', function(){
+      alerts.splice(+el.getAttribute('data-idx'), 1);
+      save(LS.al, alerts); renderAlerts();
     });
-    nores.style.display = any ? 'none' : '';
   });
+}
 
-  /* ---------- position sizer ---------- */
-  function sizer(){
-    var cap=num('ps_cap'), risk=num('ps_risk'), ent=num('ps_ent'), stop=num('ps_stop'), tgt=num('ps_tgt');
-    var el=function(id){return document.getElementById(id)};
-    var v=el('ps_v');
-    if(!cap||!ent||!stop||ent<=stop){
-      el('ps_qty').textContent='—'; el('ps_val').textContent='—';
-      el('ps_amt').textContent='—'; el('ps_rr').textContent='—';
-      v.className='verdict';
-      v.textContent = (ent && stop && ent<=stop)
-        ? 'Stop-loss must be below entry for a long position. For a short, swap the two.'
-        : 'Enter your numbers above.';
-      return;
+function bindDelete(tbodyId, fn){
+  [].forEach.call($(tbodyId).querySelectorAll('[data-del]'), function(el){
+    el.addEventListener('click', function(){ fn(el.getAttribute('data-del')); });
+  });
+}
+
+function checkAlerts(){
+  var fired = [];
+  alerts.forEach(function(a){
+    var q = Q[a.sym];
+    if(!q || a.hit) return;
+    if((a.dir === 'above' && q.price >= a.px) || (a.dir === 'below' && q.price <= a.px)){
+      a.hit = true;
+      fired.push(a.sym.replace(/\.NS$/,'') + ' ' + (a.dir==='above'?'≥':'≤') + ' ' + nf(a.px)
+               + ' (now ' + nf(q.price) + ')');
     }
-    var perShare = ent - stop;
-    var riskAmt  = cap * risk/100;
-    var qty      = Math.floor(riskAmt / perShare);
-    var val      = qty * ent;
-    var actual   = qty * perShare;
-    var rr       = tgt > ent ? (tgt-ent)/perShare : 0;
-
-    el('ps_qty').textContent = qty.toLocaleString('en-IN');
-    el('ps_val').textContent = fmt(val);
-    el('ps_amt').textContent = fmt(actual);
-    el('ps_rr').textContent  = rr ? rr.toFixed(2)+' : 1' : '—';
-
-    var msgs=[], cls='verdict ok';
-    var deploy = val/cap*100;
-    var stopPct = perShare/ent*100;
-
-    if(qty < 1){ msgs.push('Your stop is too wide for this risk budget — a single share would exceed it. Either widen the risk %, or find a trade with a tighter stop.'); cls='verdict no'; }
-    else {
-      if(deploy > 100){ msgs.push('This position needs '+fmt(val)+', which is '+deploy.toFixed(0)+'% of your capital — more than you have. Your stop is too tight relative to your risk budget; you would need leverage to take it. Don\'t.'); cls='verdict no'; }
-      else if(deploy > 40){ msgs.push('This is '+deploy.toFixed(0)+'% of capital in one name. The rupee risk is controlled, but a gap-down through your stop — on bad results or news — bypasses it entirely. Consider capping any single position at 20–25%.'); cls='verdict'; }
-      else { msgs.push('Deploying '+deploy.toFixed(0)+'% of capital, risking '+fmt(actual)+' ('+(actual/cap*100).toFixed(2)+'%) if the stop is hit.'); }
-
-      if(stopPct < 2) msgs.push('Your stop is only '+stopPct.toFixed(1)+'% away — that is inside normal daily noise for most Indian stocks and will likely be triggered by nothing.');
-      if(stopPct > 20) msgs.push('A '+stopPct.toFixed(0)+'% stop is very wide. Valid for a long-horizon position, expensive for a swing trade.');
-      if(rr && rr < 1.5){ msgs.push('Reward:risk of '+rr.toFixed(2)+':1 needs a win rate above ~'+Math.round(100/(1+rr))+'% just to break even before costs.'); if(cls!=='verdict no') cls='verdict'; }
-      if(risk > 2) msgs.push('Risking '+risk+'% per trade means roughly '+Math.round(50/risk)+' consecutive losses would halve your account. Most disciplined traders stay at or under 1–2%.');
+  });
+  if(fired.length){
+    save(LS.al, alerts);
+    if('Notification' in window && Notification.permission === 'granted'){
+      fired.forEach(function(m){ try{ new Notification('Price alert', {body:m}); }catch(e){} });
     }
-    v.className=cls; v.textContent=msgs.join(' ');
+    document.title = '(' + fired.length + ') Alert — Trading Desk';
+  }
+  renderAlerts();
+}
+
+function renderAll(){
+  renderIndices(); renderSectors(); renderWatchlist();
+  renderPortfolio(); renderGlobal(); renderAlerts();
+}
+
+/* ===================== main chart ===================== */
+function selectChart(sym){
+  chartSym = sym; localStorage.setItem(LS.sel, sym);
+  renderIndices(); loadChart();
+}
+function setRange(k){
+  chartRange = k; localStorage.setItem(LS.rng, k);
+  renderRangeBtns(); loadChart();
+}
+function renderRangeBtns(){
+  $('ranges').innerHTML = RANGES.map(function(r){
+    return '<button data-r="'+r.k+'" class="'+(r.k===chartRange?'on':'')+'">'+r.k+'</button>';
+  }).join('');
+  [].forEach.call($('ranges').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){ setRange(b.getAttribute('data-r')); });
+  });
+}
+function loadChart(){
+  var r = RANGES.filter(function(x){ return x.k === chartRange; })[0] || RANGES[0];
+  var key = chartSym + '|' + r.k;
+  $('chartname').textContent = shortName(chartSym);
+  if(chartCache[key] && Date.now() - chartCache[key].t < 60000){ drawChart(chartCache[key].q); return; }
+  fetchQuotes([chartSym], r.range, r.interval).then(function(d){
+    var q = d.quotes && d.quotes[chartSym];
+    if(!q) return;
+    chartCache[key] = {t:Date.now(), q:q};
+    drawChart(q);
+  }).catch(function(){});
+}
+function drawChart(q){
+  var svg = $('chart');
+  var vals = q.spark || [];
+  if(vals.length < 2){ svg.innerHTML = ''; return; }
+
+  var W = svg.clientWidth || 720, H = 290;
+  var padL = 8, padR = 62, padT = 14, padB = 22;
+  var iw = W - padL - padR, ih = H - padT - padB;
+
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var base = (chartRange === '1D' && q.prevClose != null) ? q.prevClose : null;
+  if(base != null){ lo = Math.min(lo, base); hi = Math.max(hi, base); }
+  var padv = (hi - lo) * 0.08 || 1;
+  lo -= padv; hi += padv;
+  var span = hi - lo;
+
+  var X = function(i){ return padL + (i/(vals.length-1))*iw; };
+  var Y = function(v){ return padT + (1 - (v-lo)/span)*ih; };
+
+  var up = q.change >= 0;
+  var color = up ? 'var(--up)' : 'var(--down)';
+  var pts = vals.map(function(v,i){ return X(i).toFixed(1)+','+Y(v).toFixed(1); }).join(' ');
+  var gid = 'cg' + Math.random().toString(36).slice(2,7);
+
+  var s = '<defs><linearGradient id="'+gid+'" x1="0" x2="0" y1="0" y2="1">'
+        + '<stop offset="0%" stop-color="'+color+'" stop-opacity=".22"/>'
+        + '<stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>';
+
+  // horizontal gridlines + right-hand price scale
+  for(var g = 0; g <= 4; g++){
+    var v = lo + (span*g/4), y = Y(v);
+    s += '<line x1="'+padL+'" x2="'+(padL+iw)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)
+       + '" stroke="var(--line)" stroke-width="1"/>'
+       + '<text x="'+(padL+iw+7)+'" y="'+(y+3.5).toFixed(1)+'" fill="var(--dim)" '
+       + 'font-family="ui-monospace,monospace" font-size="10">'+nf(v, span<8?2:0)+'</text>';
+  }
+  // previous close reference — the line that decides red vs green
+  if(base != null){
+    var by = Y(base);
+    s += '<line x1="'+padL+'" x2="'+(padL+iw)+'" y1="'+by.toFixed(1)+'" y2="'+by.toFixed(1)
+       + '" stroke="var(--dim)" stroke-width="1" stroke-dasharray="3 3"/>'
+       + '<text x="'+(padL+4)+'" y="'+(by-5).toFixed(1)+'" fill="var(--dim)" '
+       + 'font-family="ui-monospace,monospace" font-size="9.5">prev close '+nf(base)+'</text>';
   }
 
-  /* ---------- cost calculator ---------- */
-  var RATES = {
-    del:  {sttB:0.001,  sttS:0.001,  exch:0.0000297, stamp:0.00015, brok:'zero', dp:15.34, label:'Equity delivery'},
-    intra:{sttB:0,      sttS:0.00025,exch:0.0000297, stamp:0.00003, brok:'flat', dp:0,     label:'Equity intraday'},
-    fut:  {sttB:0,      sttS:0.0005, exch:0.0000173, stamp:0.00002, brok:'flat', dp:0,     label:'Futures'},
-    opt:  {sttB:0,      sttS:0.0015, exch:0.00035,   stamp:0.00003, brok:'opt',  dp:0,     label:'Options (premium)'}
-  };
-  function costs(){
-    var seg=document.getElementById('c_seg').value, r=RATES[seg];
-    var buy=num('c_buy'), sell=num('c_sell'), qty=num('c_qty');
-    var el=function(id){return document.getElementById(id)};
-    if(!buy||!sell||!qty){
-      ['c_chg','c_gross','c_net','c_be'].forEach(function(i){el(i).textContent='—'});
-      el('c_v').className='verdict'; el('c_v').textContent='Enter your numbers above.';
-      el('c_break').textContent='—'; return;
-    }
-    var tb=buy*qty, ts=sell*qty, turn=tb+ts;
-    var stt = tb*r.sttB + ts*r.sttS;
-    var exch = turn*r.exch;
-    var sebi = turn*0.000001;
-    var stamp = tb*r.stamp;
-    var brok = 0;
-    if(r.brok==='flat') brok = Math.min(20, tb*0.0003) + Math.min(20, ts*0.0003);
-    else if(r.brok==='opt') brok = 40;
-    var gst = (brok+exch+sebi)*0.18;
-    var dp = r.dp;
-    var total = stt+exch+sebi+stamp+brok+gst+dp;
+  s += '<polygon points="'+padL+','+(padT+ih)+' '+pts+' '+(padL+iw)+','+(padT+ih)+'" fill="url(#'+gid+')"/>'
+     + '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="1.8" '
+     + 'stroke-linejoin="round" stroke-linecap="round"/>';
 
-    var gross = ts-tb, net = gross-total;
-    var bePts = total/qty, bePct = bePts/buy*100;
+  var lx = X(vals.length-1), ly = Y(vals[vals.length-1]);
+  s += '<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3.2" fill="'+color+'"/>'
+     + '<rect x="'+(padL+iw+3)+'" y="'+(ly-9).toFixed(1)+'" width="58" height="18" rx="4" fill="'+color+'"/>'
+     + '<text x="'+(padL+iw+32)+'" y="'+(ly+4).toFixed(1)+'" fill="#fff" text-anchor="middle" '
+     + 'font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">'+nf(vals[vals.length-1], span<8?2:0)+'</text>';
 
-    el('c_chg').textContent = fmt2(total);
-    el('c_gross').textContent = fmt(gross);
-    el('c_gross').className = 'v ' + (gross>=0?'g':'r');
-    el('c_net').textContent = fmt(net);
-    el('c_net').className = 'v ' + (net>=0?'g':'r');
-    el('c_be').textContent = '₹'+bePts.toFixed(2)+' ('+bePct.toFixed(2)+'%)';
+  svg.innerHTML = s;
 
-    el('c_break').innerHTML =
-      '<p><b>STT</b> '+fmt2(stt)+' · <b>Brokerage</b> '+fmt2(brok)+' · <b>Exchange txn</b> '+fmt2(exch)+
-      ' · <b>SEBI fee</b> '+fmt2(sebi)+' · <b>Stamp duty</b> '+fmt2(stamp)+' · <b>GST</b> '+fmt2(gst)+
-      (dp?' · <b>DP charges</b> '+fmt2(dp):'')+'</p>'+
-      '<p style="color:var(--tx3)">Turnover '+fmt(turn)+'. Indicative discount-broker rates for FY 2026-27 — full-service brokers charge materially more brokerage, and DP and stamp rates vary. Always reconcile against your actual contract note. Income tax on the gain is separate and not included here.</p>';
+  // Report the move over the *displayed* window. Using the quote's day change
+  // here would label a 1Y chart with today's move, and its day high/low with it.
+  var last = vals[vals.length-1];
+  var anchor = base != null ? base : vals[0];
+  var chg = last - anchor, chgp = anchor ? (chg/anchor)*100 : null;
+  var sLo = Math.min.apply(null, vals), sHi = Math.max.apply(null, vals);
+  $('chartmeta').innerHTML = '<span class="'+cls(chg)+'">'+sgn(chg)+' ('+sgn(chgp)+'%)</span>'
+    + ' · ' + chartRange + ' · range ' + nf(sLo) + '–' + nf(sHi);
+}
 
-    var msgs=[], cls='verdict';
-    var drag = total/tb*100;
-    msgs.push('Costs are '+drag.toFixed(2)+'% of the capital deployed. The price must move '+bePct.toFixed(2)+'% in your favour before you have made one rupee.');
-    if(seg==='opt') msgs.push('Note the April 2026 STT increase to 0.15% on options premium — round-tripping options is now materially more expensive than most published cost tables suggest.');
-    if(drag>1.5){ msgs.push('That is heavy drag. At this cost ratio you need a high win rate simply to stay level — larger position sizes or fewer trades would both help.'); cls='verdict no'; }
-    else if(net>0){ cls='verdict ok'; }
-    if(gross>0 && net<0){ msgs.push('This trade is profitable on price and loss-making after charges — the exact failure mode that makes frequent small trading unprofitable.'); cls='verdict no'; }
-    el('c_v').className=cls; el('c_v').textContent=msgs.join(' ');
+/* ===================== events ===================== */
+$('wlform').addEventListener('submit', function(e){
+  e.preventDefault();
+  var s = normSym($('wlsym').value);
+  if(!s) return;
+  if(watchlist.indexOf(s) === -1){ watchlist.push(s); save(LS.wl, watchlist); }
+  $('wlsym').value = '';
+  renderWatchlist(); refresh();
+});
+$('pfform').addEventListener('submit', function(e){
+  e.preventDefault();
+  var s = normSym($('pfsym').value), qty = parseFloat($('pfqty').value), avg = parseFloat($('pfavg').value);
+  if(!s || !isFinite(qty) || qty <= 0 || !isFinite(avg) || avg <= 0) return;
+  var ex = holdings.filter(function(h){ return h.sym === s; })[0];
+  if(ex){ // average the two lots rather than silently replacing
+    var tq = ex.qty + qty;
+    ex.avg = (ex.qty*ex.avg + qty*avg)/tq;
+    ex.qty = tq;
+  } else holdings.push({sym:s, qty:qty, avg:avg});
+  save(LS.pf, holdings);
+  $('pfsym').value = $('pfqty').value = $('pfavg').value = '';
+  renderPortfolio(); refresh();
+});
+$('alform').addEventListener('submit', function(e){
+  e.preventDefault();
+  var s = normSym($('alsym').value), px = parseFloat($('alpx').value);
+  if(!s || !isFinite(px) || px <= 0) return;
+  alerts.push({sym:s, dir:$('aldir').value, px:px, hit:false});
+  save(LS.al, alerts);
+  $('alsym').value = $('alpx').value = '';
+  if('Notification' in window && Notification.permission === 'default'){
+    try{ Notification.requestPermission(); }catch(err){}
   }
+  renderAlerts(); refresh();
+});
+$('refresh').addEventListener('click', function(){ refresh(); });
+$('auto').addEventListener('click', function(){
+  autoOn = !autoOn;
+  $('auto').className = 'btn' + (autoOn ? ' on' : '');
+  schedule();
+});
+$('apisave').addEventListener('click', function(){
+  var v = $('apibase').value.trim();
+  if(v){ localStorage.setItem(LS.api, v); API = v; refresh(); }
+});
+$('apibase').value = API;
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden){ document.title = 'Trading Desk — Live India Markets'; refresh(); }
+});
+window.addEventListener('resize', function(){
+  clearTimeout(window.__rz);
+  window.__rz = setTimeout(function(){
+    var r = RANGES.filter(function(x){ return x.k === chartRange; })[0];
+    var c = chartCache[chartSym + '|' + (r?r.k:'1D')];
+    if(c) drawChart(c.q);
+  }, 150);
+});
 
-  ['ps_cap','ps_risk','ps_ent','ps_stop','ps_tgt'].forEach(function(i){
-    document.getElementById(i).addEventListener('input', sizer);
-  });
-  ['c_seg','c_buy','c_sell','c_qty'].forEach(function(i){
-    document.getElementById(i).addEventListener('input', costs);
-    document.getElementById(i).addEventListener('change', costs);
-  });
-  sizer(); costs();
+/* Poll faster while the market is open; back off hard when it is not. */
+function schedule(){
+  clearInterval(timer);
+  if(!autoOn) return;
+  var st = marketStatus();
+  var ms = st.k === 'open' ? 60000 : (st.k === 'pre' ? 60000 : 300000);
+  timer = setInterval(function(){ if(!document.hidden) refresh(); }, ms);
+}
+
+/* ===================== boot ===================== */
+renderRangeBtns();
+renderAll();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(schedule, 15*60*1000);   // re-evaluate cadence as the session changes
+refresh().then(loadChart);
+schedule();
+
 })();
 </script>
 </body>
