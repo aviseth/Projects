@@ -1,0 +1,31 @@
+# Netlify config for the repository root.
+#
+# The deployable site lives in a subdirectory, not at the root. Without this,
+# Netlify publishes the repo root — which has no index.html — and every path
+# 404s. This points it at the right folder so a plain "connect the repo" deploy
+# works with no base-directory set in the UI.
+#
+# If you instead set the base directory to "india-trading-desk" in Netlify,
+# that folder's own netlify.toml takes over and this file is ignored. Either
+# route works.
+
+[build]
+  publish = "india-trading-desk"
+  functions = "india-trading-desk/netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Quotes are delayed at source; a short edge cache costs nothing in freshness
+# and keeps a dashboard open in several tabs from multiplying upstream load.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "public, max-age=20, stale-while-revalidate=60"
