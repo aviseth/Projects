@@ -39,3 +39,5 @@ nosetests.xml
 *.komodoproject
 
 .DS_Store
+# Netlify local build output
+.netlify/
