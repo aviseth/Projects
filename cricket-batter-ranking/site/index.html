@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modern Test Batters — a multi-factor ranking (debut ≥ 2008)</title>
+<meta name="description" content="Ranking and profiling of men's Test batters who debuted in/after 2008: versatility vs pace/spin, performance by entry context (36/2 vs 125/2), conditions, opposition strength and more." />
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🏏</span>
+    <div>
+      <h1>Modern Test Batters</h1>
+      <p class="tag">A multi-factor ranking of men's Test batters who debuted in or after 2008</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="seg" id="cohort-toggle" role="tablist" aria-label="Minimum innings">
+      <button class="seg-btn active" data-cohort="min45">≥ 45 innings</button>
+      <button class="seg-btn" data-cohort="min80">≥ 80 innings</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="rankings">Rankings</button>
+  <button class="tab" data-view="profile">Player profile</button>
+  <button class="tab" data-view="explore">Explore (scatter)</button>
+  <button class="tab" data-view="entry">Entry context</button>
+  <button class="tab" data-view="about">About</button>
+</nav>
+
+<main>
+  <!-- RANKINGS -->
+  <section id="view-rankings" class="view active">
+    <div class="view-head">
+      <h2>The ranking</h2>
+      <p class="muted">Sort by any factor. Click a row to expand its full factor breakdown, or open the player's profile. Scores are 0–100 within the selected cohort. The composite is a <b>weighted blend of the eleven factor scores</b> — and the weights are yours to set below.</p>
+      <input id="search" type="search" placeholder="Filter players…" />
+    </div>
+
+    <details class="wpanel" id="wpanel">
+      <summary>
+        <span class="wsum-title">⚖️ Factor weights</span>
+        <span class="wsum-note" id="wpreset-note">Original weighting</span>
+      </summary>
+      <div class="wbody">
+        <p class="muted small">Change what the ranking rewards. Weights renormalise to 100%, the composite is recomputed and everyone is re-ranked live. <b>Δ</b> in the table shows each player's movement against the original weighting.</p>
+        <div class="wpresets">
+          <button class="wpreset active" data-preset="original">Original</button>
+          <button class="wpreset" data-preset="peak">Peak quality</button>
+          <button class="wpreset" data-preset="runs">Weight of runs</button>
+          <button class="wpreset" data-preset="adversity">Adversity</button>
+          <button class="wpreset" data-preset="equal">Equal</button>
+        </div>
+        <div id="wsliders" class="wsliders"></div>
+      </div>
+    </details>
+    <div class="table-wrap">
+      <table id="rank-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="view-profile" class="view">
+    <div class="view-head row">
+      <div>
+        <h2 id="p-name">—</h2>
+        <p class="muted" id="p-sub">—</p>
+      </div>
+      <select id="player-select"></select>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Factor fingerprint</h3><div id="radar" class="chart"></div></div>
+      <div class="card"><h3>Where they score — region map</h3><div id="map" class="chart"></div></div>
+      <div class="card"><h3>vs Pace &amp; Spin (× bowler arm)</h3><div id="bowling" class="chart"></div></div>
+      <div class="card"><h3>Entry context — average by situation</h3><div id="entrybars" class="chart"></div></div>
+      <div class="card wide"><h3>Career trajectory — cumulative average</h3><div id="traj" class="chart"></div></div>
+      <div class="card"><h3>Home / Away / Neutral</h3><div id="homeaway" class="chart"></div></div>
+      <div class="card"><h3>vs Opposition strength (Elo)</h3><div id="opp" class="chart"></div></div>
+    </div>
+  </section>
+
+  <!-- EXPLORE -->
+  <section id="view-explore" class="view">
+    <div class="view-head">
+      <h2>Explore</h2>
+      <p class="muted">Plot any two factors against each other. Each dot is a batter; colour = overall score. Click a dot to open its profile.</p>
+      <div class="axis-controls">
+        <label>X <select id="x-axis"></select></label>
+        <label>Y <select id="y-axis"></select></label>
+      </div>
+    </div>
+    <div class="card"><div id="scatter" class="chart tall"></div></div>
+  </section>
+
+  <!-- ENTRY CONTEXT -->
+  <section id="view-entry" class="view">
+    <div class="view-head">
+      <h2>Entry context — the centrepiece</h2>
+      <p class="muted">Not batting position — the <b>team score on the board</b> when they walked in. Each dot is an innings: x = team score at entry, y = wickets already down, colour = runs the batter then made. The small multiples compare how the top batters fare in a collapse vs on a platform.</p>
+      <select id="entry-select"></select>
+    </div>
+    <div class="card"><div id="entryscatter" class="chart tall"></div></div>
+    <h3 class="sm-title">Collapse vs platform — top 12 by ranking</h3>
+    <div id="smallmult" class="small-mult"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" class="view">
+    <div class="card prose" id="about-card">
+      <h2>About this project</h2>
+      <p>Built from <a href="https://cricsheet.org" target="_blank" rel="noopener">Cricsheet</a> ball-by-ball data for all 881 men's Tests (2001–2026): 1.7M deliveries, 32,357 batter-innings. Bowler pace/spin &amp; arm come from the ESPNcricinfo registry; opposition strength is a match-by-match Elo rating.</p>
+      <p>Players qualify with ≥45 (or ≥80) Test innings and a career that is predominantly post-2008. The composite score is a weighted blend of the eleven factor scores, rescaled 0–100 within the cohort; a PCA cross-check largely agrees with it.</p>
+      <p><b>The weights are not the answer — they are the question.</b> There is no objectively correct way to trade off a big away hundred against ten years of volume, so the <b>Rankings</b> tab lets you set the weights yourself, with four alternative presets alongside the original. <i>Peak quality</i> rewards batting against the hardest conditions and all but ignores longevity; <i>Weight of runs</i> does the opposite; <i>Adversity</i> pays for runs in collapses, away, on bad pitches and in the fourth innings. The table's <b>Δ</b> column shows how far each player moves from the original weighting. Bear in mind that discounting volume flatters short, hot careers — the ≥80 innings cohort is the check on that.</p>
+      <h3>The factors &amp; weights</h3>
+      <div id="weights-table"></div>
+      <p class="muted small">Known gaps: day-night flag, session/overs-into-day, and an openers-specific new-ball pressure measure are not yet included.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Data: Cricsheet + ESPNcricinfo · Built as a static site</span>
+  <span id="meta-count"></span>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
